@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% block title %}ثبت کارکرد ماشین{% endblock %}
+{% block content %}
+
+<div class="box">
+    <h2 style="margin-top:0;"><i class="fa-solid fa-clock" style="color:#fc4a1a;"></i> ثبت کارکرد ماشین</h2>
+    <p style="color:#7f8c8d;">ثبت دستی ساعت شروع و پایان کار یک ماشین در یک روز</p>
+</div>
+
+<div class="box formbox">
+    <form method="POST" action="/add_worklog">
+
+        <div style="background:linear-gradient(135deg,#e0f2fe,#f0f9ff); border-right:4px solid #0284c7; padding:18px; border-radius:10px; margin-bottom:20px;">
+            <h3 style="margin-top:0; color:#0369a1;"><i class="fa-solid fa-truck-monster"></i> اطلاعات کارکرد</h3>
+
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:15px;">
+                <div>
+                    <label>ماشین *</label>
+                    <select name="machine_code" required>
+                        <option value="">— انتخاب ماشین —</option>
+                        {% for m in machines %}
+                        <option value="{{ m.code }}">{{ m.name }} ({{ m.code }})</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div>
+                    <label>تاریخ کارکرد *</label>
+                    <input type="text" name="work_date" required placeholder="1405/06/14" style="direction:ltr;">
+                </div>
+                <div>
+                    <label>ساعت شروع *</label>
+                    <input type="text" name="start_time" required placeholder="07:30" style="direction:ltr;">
+                </div>
+                <div>
+                    <label>ساعت پایان *</label>
+                    <input type="text" name="end_time" required placeholder="17:30" style="direction:ltr;">
+                </div>
+            </div>
+
+            <div style="margin-top:15px; background:#fffbeb; padding:10px; border-radius:6px; font-size:12px; color:#78350f;">
+                💡 <b>راهنما:</b> ساعت را با فرمت <code style="direction:ltr;">07:30</code> یا <code>7:30</code> وارد کنید.
+                تاریخ به فرمت شمسی <code style="direction:ltr;">1405/06/14</code>
+            </div>
+        </div>
+
+        <div style="text-align:center;">
+            <button type="submit" class="btn btn-green"><i class="fa-solid fa-save"></i> ذخیره کارکرد</button>
+            <a href="/worklogs" class="btn btn-gray"><i class="fa-solid fa-arrow-right"></i> بازگشت به لیست</a>
+        </div>
+    </form>
+</div>
+
+{% endblock %}

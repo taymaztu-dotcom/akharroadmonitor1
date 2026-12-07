@@ -1,0 +1,264 @@
+{% extends "base.html" %}
+{% block title %}داشبورد{% endblock %}
+{% block content %}
+
+<div style="margin-bottom:25px;">
+    <h2 style="color:#2c3e50; margin:0 0 5px 0;">داشبورد مدیریتی</h2>
+    <div style="color:#7f8c8d; font-size:13px;">{{ data.today_date }}</div>
+</div>
+
+<!-- کارت‌های آمار — وسط‌چین -->
+<div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(220px, 1fr)); gap:20px; margin-bottom:30px;">
+
+    <div style="background:linear-gradient(135deg,#667eea,#764ba2); border-radius:16px; padding:22px; color:white; box-shadow:0 8px 20px rgba(102,126,234,0.35); position:relative; overflow:hidden; text-align:center;">
+        <div style="position:absolute; top:-20px; left:-20px; width:100px; height:100px; background:rgba(255,255,255,0.1); border-radius:50%;"></div>
+        <div style="font-size:13px; opacity:0.9; margin-bottom:8px;"><i class="fa-solid fa-truck-monster"></i> ماشین‌آلات</div>
+        <div style="font-size:36px; font-family: Tahoma, Arial, sans-serif; font-weight:bold; line-height:1;">{{ data.total_machines }}</div>
+        <div style="font-size:12px; opacity:0.85; margin-top:8px;">فعال: {{ data.active_machines }}</div>
+    </div>
+
+    <div style="background:linear-gradient(135deg,#11998e,#38ef7d); border-radius:16px; padding:22px; color:white; box-shadow:0 8px 20px rgba(17,153,142,0.35); position:relative; overflow:hidden; text-align:center;">
+        <div style="position:absolute; top:-20px; left:-20px; width:100px; height:100px; background:rgba(255,255,255,0.1); border-radius:50%;"></div>
+        <div style="font-size:13px; opacity:0.9; margin-bottom:8px;"><i class="fa-solid fa-users-gear"></i> پرسنل</div>
+        <div style="font-size:36px; font-family: Tahoma, Arial, sans-serif; font-weight:bold; line-height:1;">{{ data.total_personnel }}</div>
+        <div style="font-size:12px; opacity:0.85; margin-top:8px;">فعال: {{ data.active_personnel }}</div>
+    </div>
+
+    <div style="background:linear-gradient(135deg,#fc4a1a,#f7b733); border-radius:16px; padding:22px; color:white; box-shadow:0 8px 20px rgba(252,74,26,0.35); position:relative; overflow:hidden; text-align:center;">
+        <div style="position:absolute; top:-20px; left:-20px; width:100px; height:100px; background:rgba(255,255,255,0.1); border-radius:50%;"></div>
+        <div style="font-size:13px; opacity:0.9; margin-bottom:8px;"><i class="fa-solid fa-clock"></i> کارکرد ماشین</div>
+        <div style="font-size:36px; font-family: Tahoma, Arial, sans-serif; font-weight:bold; line-height:1;">{{ data.total_worklogs }}</div>
+        <div style="font-size:12px; opacity:0.85; margin-top:8px;">رکورد ثبت شده</div>
+    </div>
+
+    <div style="background:linear-gradient(135deg,#c471f5,#fa71cd); border-radius:16px; padding:22px; color:white; box-shadow:0 8px 20px rgba(196,113,245,0.35); position:relative; overflow:hidden; text-align:center;">
+        <div style="position:absolute; top:-20px; left:-20px; width:100px; height:100px; background:rgba(255,255,255,0.1); border-radius:50%;"></div>
+        <div style="font-size:13px; opacity:0.9; margin-bottom:8px;"><i class="fa-solid fa-fingerprint"></i> تردد پرسنل</div>
+        <div style="font-size:36px; font-family: Tahoma, Arial, sans-serif; font-weight:bold; line-height:1;">{{ data.total_attendance }}</div>
+        <div style="font-size:12px; opacity:0.85; margin-top:8px;">روز ثبت شده</div>
+    </div>
+
+</div>
+
+<style>
+    .dashboard-charts {
+        display: grid;
+        grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr);
+        gap: 20px;
+        margin: 0 0 20px;
+    }
+    .dashboard-chart {
+        min-width: 0;
+        overflow: hidden;
+        border: 1px solid #e2e8f0;
+        box-shadow: 0 8px 24px rgba(15, 23, 42, .08);
+    }
+    .dashboard-chart-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        margin-bottom: 10px;
+    }
+    .dashboard-chart-head h3 { margin: 0; }
+    .dashboard-chart-note { color: #94a3b8; font-size: 11px; white-space: nowrap; }
+    .dashboard-chart-svg {
+        display: block;
+        width: 100%;
+        height: 270px;
+        background: linear-gradient(180deg, #f8fbff 0%, #ffffff 100%);
+        border-radius: 12px;
+        direction: ltr;
+    }
+    .dashboard-chart-legend {
+        display: flex;
+        justify-content: center;
+        gap: 18px;
+        margin-top: 8px;
+        color: #64748b;
+        font-size: 12px;
+    }
+    .dashboard-chart-legend span::before {
+        content: "";
+        display: inline-block;
+        width: 9px;
+        height: 9px;
+        margin-left: 5px;
+        border-radius: 50%;
+        background: #667eea;
+    }
+    .dashboard-chart-legend span:last-child::before { background: #f59e0b; }
+    @media (max-width: 900px) {
+        .dashboard-charts { grid-template-columns: 1fr; }
+    }
+</style>
+
+<div class="dashboard-charts">
+    <section class="box dashboard-chart">
+        <div class="dashboard-chart-head">
+            <h3><i class="fa-solid fa-chart-line" style="color:#667eea;"></i> روند کارکرد ماشین‌ها</h3>
+            <span class="dashboard-chart-note">۳۰ تاریخ اخیر</span>
+        </div>
+        <svg id="worklog-trend-chart" class="dashboard-chart-svg" viewBox="0 0 900 300" role="img" aria-label="نمودار روند کارکرد ماشین‌ها"></svg>
+        <div class="dashboard-chart-legend"><span>تعداد رکوردهای کارکرد</span></div>
+    </section>
+
+    <section class="box dashboard-chart">
+        <div class="dashboard-chart-head">
+            <h3><i class="fa-solid fa-chart-column" style="color:#11998e;"></i> مقایسه ماشین‌ها</h3>
+            <span class="dashboard-chart-note">بر اساس کارکرد ثبت‌شده</span>
+        </div>
+        <svg id="worklog-machine-chart" class="dashboard-chart-svg" viewBox="0 0 700 300" role="img" aria-label="مقایسه کارکرد ماشین‌ها"></svg>
+        <div class="dashboard-chart-legend"><span style="--legend-color:#11998e;">تعداد رکورد به تفکیک ماشین</span></div>
+    </section>
+</div>
+
+<script>
+(function () {
+    const SVG_NS = "http://www.w3.org/2000/svg";
+    const make = (name, attrs, text) => {
+        const el = document.createElementNS(SVG_NS, name);
+        Object.keys(attrs || {}).forEach(key => el.setAttribute(key, attrs[key]));
+        if (text !== undefined) el.textContent = text;
+        return el;
+    };
+    const clear = svg => { while (svg.firstChild) svg.removeChild(svg.firstChild); };
+    const showEmpty = (svg, message) => {
+        clear(svg);
+        svg.appendChild(make("text", {x: "50%", y: "52%", "text-anchor": "middle", fill: "#94a3b8", "font-size": "16"}, message));
+    };
+    const maxValue = values => Math.max(1, ...values, 0);
+    const shortLabel = value => String(value || "").replace(/^20\d\d-/, "");
+
+    function drawTrend(payload) {
+        const svg = document.getElementById("worklog-trend-chart");
+        const labels = payload.labels || [];
+        const values = (payload.records || []).map(Number);
+        if (!values.length || !values.some(v => v > 0)) {
+            showEmpty(svg, "هنوز داده‌ای برای نمودار کارکرد ثبت نشده است");
+            return;
+        }
+        clear(svg);
+        const W = 900, H = 300, left = 58, right = 20, top = 20, bottom = 48;
+        const chartW = W - left - right, chartH = H - top - bottom, max = maxValue(values);
+        for (let i = 0; i <= 4; i++) {
+            const y = top + chartH - (chartH * i / 4);
+            svg.appendChild(make("line", {x1: left, y1: y, x2: W - right, y2: y, stroke: "#e2e8f0", "stroke-width": 1}));
+            svg.appendChild(make("text", {x: left - 10, y: y + 4, "text-anchor": "end", fill: "#94a3b8", "font-size": 11}, String(Math.round(max * i / 4))));
+        }
+        const points = values.map((value, i) => {
+            const x = left + (values.length === 1 ? chartW / 2 : chartW * i / (values.length - 1));
+            const y = top + chartH - (value / max * chartH);
+            return [x, y];
+        });
+        const line = points.map(p => p.join(",")).join(" ");
+        const area = `${left},${top + chartH} ${line} ${W - right},${top + chartH}`;
+        svg.appendChild(make("polygon", {points: area, fill: "url(#worklog-area)", opacity: .75}));
+        const defs = make("defs", {});
+        const gradient = make("linearGradient", {id: "worklog-area", x1: "0", y1: "0", x2: "0", y2: "1"});
+        gradient.appendChild(make("stop", {offset: "0%", "stop-color": "#667eea", "stop-opacity": ".30"}));
+        gradient.appendChild(make("stop", {offset: "100%", "stop-color": "#667eea", "stop-opacity": "0"}));
+        defs.appendChild(gradient); svg.insertBefore(defs, svg.firstChild);
+        svg.appendChild(make("polyline", {points: line, fill: "none", stroke: "#667eea", "stroke-width": 4, "stroke-linecap": "round", "stroke-linejoin": "round"}));
+        points.forEach((p, i) => {
+            svg.appendChild(make("circle", {cx: p[0], cy: p[1], r: 5, fill: "#fff", stroke: "#667eea", "stroke-width": 3}));
+            if (labels.length <= 12 || i % Math.ceil(labels.length / 8) === 0 || i === labels.length - 1) {
+                svg.appendChild(make("text", {x: p[0], y: H - 18, "text-anchor": "middle", fill: "#64748b", "font-size": 11}, shortLabel(labels[i])));
+            }
+        });
+    }
+
+    function drawMachines(payload) {
+        const svg = document.getElementById("worklog-machine-chart");
+        const labels = payload.labels || [];
+        const values = (payload.records || []).map(Number);
+        if (!values.length || !values.some(v => v > 0)) {
+            showEmpty(svg, "هنوز داده‌ای برای مقایسه ماشین‌ها ثبت نشده است");
+            return;
+        }
+        clear(svg);
+        const W = 700, H = 300, left = 48, right = 18, top = 20, bottom = 58;
+        const chartW = W - left - right, chartH = H - top - bottom, max = maxValue(values);
+        for (let i = 0; i <= 4; i++) {
+            const y = top + chartH - (chartH * i / 4);
+            svg.appendChild(make("line", {x1: left, y1: y, x2: W - right, y2: y, stroke: "#e2e8f0", "stroke-width": 1}));
+            svg.appendChild(make("text", {x: left - 8, y: y + 4, "text-anchor": "end", fill: "#94a3b8", "font-size": 11}, String(Math.round(max * i / 4))));
+        }
+        const slot = chartW / values.length, barW = Math.min(52, slot * .58);
+        values.forEach((value, i) => {
+            const h = value / max * chartH;
+            const x = left + slot * i + (slot - barW) / 2;
+            const y = top + chartH - h;
+            svg.appendChild(make("rect", {x: x, y: y, width: barW, height: Math.max(2, h), rx: 8, fill: "url(#machine-bar)"}));
+            svg.appendChild(make("text", {x: x + barW / 2, y: y - 7, "text-anchor": "middle", fill: "#0f766e", "font-size": 12, "font-weight": "bold"}, String(value)));
+            svg.appendChild(make("text", {x: x + barW / 2, y: H - 18, "text-anchor": "middle", fill: "#64748b", "font-size": 11}, String(labels[i] || "-").slice(0, 12)));
+        });
+        const defs = make("defs", {});
+        const gradient = make("linearGradient", {id: "machine-bar", x1: "0", y1: "0", x2: "0", y2: "1"});
+        gradient.appendChild(make("stop", {offset: "0%", "stop-color": "#38ef7d"}));
+        gradient.appendChild(make("stop", {offset: "100%", "stop-color": "#11998e"}));
+        defs.appendChild(gradient); svg.insertBefore(defs, svg.firstChild);
+    }
+
+    fetch("/api/dashboard/worklog_trend").then(r => r.json()).then(drawTrend).catch(() => showEmpty(document.getElementById("worklog-trend-chart"), "خطا در دریافت اطلاعات نمودار"));
+    fetch("/api/dashboard/worklog_machines").then(r => r.json()).then(drawMachines).catch(() => showEmpty(document.getElementById("worklog-machine-chart"), "خطا در دریافت اطلاعات نمودار"));
+})();
+</script>
+
+<!-- دسترسی سریع -->
+<div class="box">
+    <h3 style="margin-top:0;"><i class="fa-solid fa-bolt" style="color:#f7b733;"></i> دسترسی سریع</h3>
+    <div style="display:flex; flex-wrap:wrap; gap:10px;">
+        <a href="/add_machine_form" class="btn btn-green"><i class="fa-solid fa-plus"></i> افزودن ماشین</a>
+        <a href="/add_personnel_form" class="btn btn-green"><i class="fa-solid fa-user-plus"></i> افزودن پرسنل</a>
+        <a href="/add_worklog_form" class="btn btn-blue"><i class="fa-solid fa-clock"></i> ثبت کارکرد ماشین</a>
+        <a href="/add_personnel_attendance_form" class="btn btn-blue"><i class="fa-solid fa-fingerprint"></i> ثبت تردد پرسنل</a>
+        <a href="/calendar" class="btn btn-purple"><i class="fa-solid fa-calendar-days"></i> تقویم پروژه</a>
+        <a href="/attendance_device" class="btn btn-orange"><i class="fa-solid fa-plug"></i> دستگاه ZK</a>
+    </div>
+</div>
+
+<!-- آخرین کارکردها و ترددها -->
+<div style="display:grid; grid-template-columns:1fr 1fr; gap:20px; margin-top:20px;">
+
+    <div class="box">
+        <h3 style="margin-top:0;"><i class="fa-solid fa-truck-monster" style="color:#3498db;"></i> آخرین کارکرد ماشین‌ها</h3>
+        {% if data.recent_worklogs %}
+        <table>
+            <tr><th>ماشین</th><th>تاریخ</th><th>ورود</th><th>خروج</th></tr>
+            {% for w in data.recent_worklogs %}
+            <tr>
+                <td>{{ w.machine_name or w.machine_code }}</td>
+                <td>{{ w.work_date | jalali }}</td>
+                <td>{{ w.start_time }}</td>
+                <td>{{ w.end_time }}</td>
+            </tr>
+            {% endfor %}
+        </table>
+        {% else %}
+        <div style="text-align:center; color:#95a5a6; padding:30px;">هنوز کارکردی ثبت نشده</div>
+        {% endif %}
+    </div>
+
+    <div class="box">
+        <h3 style="margin-top:0;"><i class="fa-solid fa-users-gear" style="color:#11998e;"></i> آخرین ترددهای پرسنل</h3>
+        {% if data.recent_attendance %}
+        <table>
+            <tr><th>پرسنل</th><th>تاریخ</th><th>ورود</th><th>خروج</th></tr>
+            {% for a in data.recent_attendance %}
+            <tr>
+                <td>{{ a.full_name or a.personnel_code }}</td>
+                <td>{{ a.work_date | jalali }}</td>
+                <td>{{ a.start_time }}</td>
+                <td>{{ a.end_time }}</td>
+            </tr>
+            {% endfor %}
+        </table>
+        {% else %}
+        <div style="text-align:center; color:#95a5a6; padding:30px;">هنوز ترددی ثبت نشده</div>
+        {% endif %}
+    </div>
+
+</div>
+
+{% endblock %}

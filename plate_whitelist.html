@@ -1,0 +1,82 @@
+{% extends "base.html" %}
+{% block title %}پلاک‌های شناخته‌شده{% endblock %}
+{% block content %}
+
+<div class="box">
+    <h2 style="margin-top:0;"><i class="fa-solid fa-id-card" style="color:#0891b2;"></i> پلاک‌های شناخته‌شده (Whitelist)</h2>
+    <p style="color:#7f8c8d;">{{ whitelist|length }} پلاک ثبت شده</p>
+</div>
+
+<div class="box">
+    <h3 style="margin-top:0;"><i class="fa-solid fa-plus"></i> افزودن پلاک</h3>
+    <form method="POST">
+        <input type="hidden" name="action" value="add">
+        <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:12px;">
+            <div>
+                <label>پلاک (فرمت آزاد)</label>
+                <input type="text" name="plate" required placeholder="12ب34567 یا 12 ب 345 - 67">
+            </div>
+            <div>
+                <label>ماشین مرتبط</label>
+                <select name="machine_id">
+                    <option value="">— انتخاب (اختیاری) —</option>
+                    {% for m in machines %}
+                    <option value="{{ m.id }}">{{ m.name }} ({{ m.code }})</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div>
+                <label>مالک/راننده</label>
+                <input type="text" name="owner_name">
+            </div>
+        </div>
+        <label>یادداشت</label>
+        <input type="text" name="note">
+        <br><br>
+        <button type="submit" class="btn btn-green"><i class="fa-solid fa-plus"></i> افزودن</button>
+    </form>
+</div>
+
+<div class="box">
+    <h3 style="margin-top:0;"><i class="fa-solid fa-list"></i> لیست پلاک‌ها</h3>
+    {% if whitelist %}
+    <table style="width:100%; border-collapse:collapse;">
+        <tr style="background:#2c3e50; color:white;">
+            <th style="padding:10px;">پلاک نمایشی</th>
+            <th style="padding:10px;">پلاک استاندارد</th>
+            <th style="padding:10px;">ماشین</th>
+            <th style="padding:10px;">مالک</th>
+            <th style="padding:10px;">یادداشت</th>
+            <th style="padding:10px;">وضعیت</th>
+            <th style="padding:10px;">عملیات</th>
+        </tr>
+        {% for w in whitelist %}
+        <tr style="background:{% if loop.index % 2 == 0 %}#f8fafc{% else %}white{% endif %};">
+            <td style="padding:8px; font-family:monospace; font-weight:bold; font-size:14px;" dir="ltr">{{ w.plate_display }}</td>
+            <td style="padding:8px; font-family:monospace; color:#64748b; font-size:12px;" dir="ltr">{{ w.plate_normalized }}</td>
+            <td style="padding:8px;">{{ w.machine_name or '-' }}</td>
+            <td style="padding:8px;">{{ w.owner_name or '-' }}</td>
+            <td style="padding:8px; font-size:12px;">{{ w.note or '-' }}</td>
+            <td style="padding:8px;">
+                {% if w.is_active %}
+                <span style="background:#dcfce7; color:#15803d; padding:2px 8px; border-radius:6px; font-size:11px;">فعال</span>
+                {% else %}
+                <span style="background:#fee2e2; color:#b91c1c; padding:2px 8px; border-radius:6px; font-size:11px;">غیرفعال</span>
+                {% endif %}
+            </td>
+            <td style="padding:8px;">
+                <form method="POST" style="display:inline;">
+                    <input type="hidden" name="action" value="delete">
+                    <input type="hidden" name="id" value="{{ w.id }}">
+                    <button type="submit" class="btn btn-small btn-red" onclick="return confirm('حذف شود؟')"><i class="fa-solid fa-trash"></i></button>
+                </form>
+            </td>
+        </tr>
+        {% endfor %}
+    </table>
+    {% else %}
+    <div style="text-align:center; padding:30px; color:#94a3b8;">هنوز پلاکی ثبت نشده</div>
+    {% endif %}
+</div>
+
+{% endblock %}

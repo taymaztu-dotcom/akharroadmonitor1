@@ -1,0 +1,106 @@
+{% extends "base.html" %}
+{% block title %}دوربین‌های پلاک‌خوان{% endblock %}
+{% block content %}
+
+<div class="box">
+    <h2 style="margin-top:0;"><i class="fa-solid fa-video" style="color:#eb3349;"></i> دوربین‌های پلاک‌خوان</h2>
+    <p style="color:#7f8c8d;">{{ cameras|length }} دوربین ثبت شده</p>
+</div>
+
+<div class="box">
+    <h3 style="margin-top:0;"><i class="fa-solid fa-plus"></i> افزودن دوربین</h3>
+    <form method="POST">
+        <input type="hidden" name="action" value="add">
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px;">
+            <div><label>نام دوربین</label><input type="text" name="camera_name" required></div>
+            <div><label>کد دوربین (unique)</label><input type="text" name="camera_code" required placeholder="CAM-01" style="direction:ltr;"></div>
+            <div><label>محل نصب</label><input type="text" name="location" placeholder="گیت اصلی"></div>
+            <div>
+                <label>جهت</label>
+                <select name="direction">
+                    <option value="دو طرفه">دو طرفه (خودکار)</option>
+                    <option value="ورود">فقط ورود</option>
+                    <option value="خروج">فقط خروج</option>
+                </select>
+            </div>
+            <div><label>API URL دوربین</label><input type="text" name="api_url" placeholder="http://..." style="direction:ltr;"></div>
+            <div>
+                <label>نوع</label>
+                <select name="camera_type">
+                    <option value="ANPR">ANPR (پلاک‌خوان)</option>
+                    <option value="Regular">دوربین معمولی</option>
+                    <option value="Hybrid">هیبرید</option>
+                </select>
+            </div>
+        </div>
+        <label>یادداشت</label>
+        <input type="text" name="note">
+        <br>
+        <label><input type="checkbox" name="is_active" value="1" checked style="width:auto;"> فعال</label>
+        <br><br>
+        <button type="submit" class="btn btn-green"><i class="fa-solid fa-plus"></i> افزودن</button>
+    </form>
+</div>
+
+<div class="box">
+    <h3 style="margin-top:0;"><i class="fa-solid fa-list"></i> لیست دوربین‌ها</h3>
+    {% if cameras %}
+    <table style="width:100%; border-collapse:collapse;">
+        <tr style="background:#2c3e50; color:white;">
+            <th style="padding:10px;">نام</th>
+            <th style="padding:10px;">کد</th>
+            <th style="padding:10px;">محل</th>
+            <th style="padding:10px;">جهت</th>
+            <th style="padding:10px;">تعداد رویداد</th>
+            <th style="padding:10px;">آخرین رویداد</th>
+            <th style="padding:10px;">وضعیت</th>
+            <th style="padding:10px;">عملیات</th>
+        </tr>
+        {% for c in cameras %}
+        <tr style="background:{% if loop.index % 2 == 0 %}#f8fafc{% else %}white{% endif %};">
+            <td style="padding:8px;"><b>{{ c.camera_name }}</b></td>
+            <td style="padding:8px; font-family:monospace; direction:ltr;">{{ c.camera_code }}</td>
+            <td style="padding:8px;">{{ c.location or '-' }}</td>
+            <td style="padding:8px;">{{ c.direction }}</td>
+            <td style="padding:8px; text-align:center;">{{ c.events_count or 0 }}</td>
+            <td style="padding:8px; font-size:11px; direction:ltr;">{{ c.last_event_at|jalali_datetime if c.last_event_at else '-' }}</td>
+            <td style="padding:8px;">
+                {% if c.is_active %}
+                <span style="background:#dcfce7; color:#15803d; padding:2px 8px; border-radius:6px; font-size:11px;">🟢 فعال</span>
+                {% else %}
+                <span style="background:#fee2e2; color:#b91c1c; padding:2px 8px; border-radius:6px; font-size:11px;">🔴 غیرفعال</span>
+                {% endif %}
+            </td>
+            <td style="padding:8px;">
+                <form method="POST" style="display:inline;">
+                    <input type="hidden" name="action" value="delete">
+                    <input type="hidden" name="id" value="{{ c.id }}">
+                    <button type="submit" class="btn btn-small btn-red" onclick="return confirm('حذف شود؟')"><i class="fa-solid fa-trash"></i></button>
+                </form>
+            </td>
+        </tr>
+        {% endfor %}
+    </table>
+    {% else %}
+    <div style="text-align:center; padding:30px; color:#94a3b8;">هنوز دوربینی ثبت نشده</div>
+    {% endif %}
+</div>
+
+<div class="box" style="background:#eff6ff; border:1px solid #93c5fd;">
+    <h4 style="margin-top:0; color:#1e40af;"><i class="fa-solid fa-info-circle"></i> راهنمای اتصال دوربین</h4>
+    <div style="font-size:13px; color:#1e3a8a; line-height:1.9;">
+        <b>Webhook URL:</b> <code style="background:white; padding:4px 8px; border-radius:4px; direction:ltr;">http://YOUR_SERVER:5050/api/anpr/webhook</code><br>
+        <b>Method:</b> POST<br>
+        <b>Content-Type:</b> application/json<br><br>
+        <b>نمونه JSON:</b>
+        <pre style="background:white; padding:10px; border-radius:6px; direction:ltr; text-align:left; font-size:12px;">{
+  "plate": "12ب34567",
+  "camera_code": "CAM-01",
+  "confidence": 92,
+  "event_time": "2026-09-06 08:30:15",
+  "image_base64": "..."  (اختیاری)
+}</pre>
+    </div>
+</div>
+
+{% endblock %}

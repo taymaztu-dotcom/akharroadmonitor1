@@ -1,0 +1,128 @@
+{% extends "base.html" %}
+{% block title %}افزودن کاربر / گیرنده{% endblock %}
+{% block content %}
+
+<div class="box">
+    <h2 style="margin-top:0;"><i class="fa-solid fa-user-plus" style="color:#16a34a;"></i> افزودن کاربر یا گیرنده گزارش</h2>
+</div>
+
+{% if error %}
+<div class="box" style="background:#fee2e2; border:1px solid #dc2626; color:#b91c1c;">
+    <i class="fa-solid fa-triangle-exclamation"></i> {{ error }}
+</div>
+{% endif %}
+
+<form method="POST">
+
+<div class="box" style="background:linear-gradient(135deg,#e0f2fe,#f0f9ff); border-right:4px solid #0284c7;">
+    <h3 style="margin-top:0; color:#0369a1;">👤 اطلاعات پایه</h3>
+    <div style="display:grid; grid-template-columns:1fr 1fr; gap:15px;">
+        <div>
+            <label>نام کامل *</label>
+            <input type="text" name="full_name" required>
+        </div>
+        <div>
+            <label>نقش</label>
+            <select name="role_id">
+                <option value="">— انتخاب کنید —</option>
+                {% for r in roles %}
+                <option value="{{ r.id }}">{{ r.role_name }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div>
+            <label>شماره تلفن</label>
+            <input type="text" name="phone" placeholder="09xxxxxxxxx" style="direction:ltr;">
+        </div>
+        <div>
+            <label>Telegram Chat ID</label>
+            <input type="text" name="telegram_chat_id" placeholder="عدد بلند از @userinfobot" style="direction:ltr;">
+        </div>
+    </div>
+</div>
+
+<div class="box" style="background:linear-gradient(135deg,#dcfce7,#f0fdf4); border-right:4px solid #16a34a;">
+    <h3 style="margin-top:0; color:#15803d;">🔐 دسترسی به سیستم</h3>
+    <label>
+        <input type="checkbox" name="can_login" value="1" checked style="width:auto;" onchange="toggleLogin()">
+        این کاربر می‌تواند وارد پنل شود
+    </label>
+    <div id="loginFields" style="display:grid; grid-template-columns:1fr 1fr; gap:15px; margin-top:10px;">
+        <div>
+            <label>نام کاربری *</label>
+            <input type="text" name="username" style="direction:ltr;">
+        </div>
+        <div>
+            <label>رمز عبور (حداقل ۱۲ کاراکتر) *</label>
+            <input type="password" name="password">
+        </div>
+    </div>
+</div>
+
+<div class="box" style="background:linear-gradient(135deg,#fef3c7,#fffbeb); border-right:4px solid #d97706;">
+    <h3 style="margin-top:0; color:#b45309;">📧 گیرنده گزارش/هشدار</h3>
+    <label>
+        <input type="checkbox" name="is_recipient" value="1" style="width:auto;">
+        این شخص گزارش و هشدار دریافت کند
+    </label>
+
+    <div style="margin-top:12px;">
+        <b>نوع اعلان‌ها:</b>
+        <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(200px, 1fr)); gap:8px; margin-top:8px;">
+            <label style="background:white; padding:8px; border-radius:6px;">
+                <input type="checkbox" name="receive_urgent_alert" value="1" style="width:auto;">
+                ⚠️ هشدار فوری
+            </label>
+            <label style="background:white; padding:8px; border-radius:6px;">
+                <input type="checkbox" name="receive_daily_summary" value="1" style="width:auto;">
+                📊 گزارش روزانه
+            </label>
+            <label style="background:white; padding:8px; border-radius:6px;">
+                <input type="checkbox" name="receive_weekly_summary" value="1" style="width:auto;">
+                📈 گزارش هفتگی
+            </label>
+            <label style="background:white; padding:8px; border-radius:6px;">
+                <input type="checkbox" name="receive_monthly_summary" value="1" style="width:auto;">
+                📆 گزارش ماهانه
+            </label>
+        </div>
+    </div>
+
+    <div style="margin-top:15px;">
+        <b>کانال‌های ارسال:</b>
+        <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(150px, 1fr)); gap:8px; margin-top:8px;">
+            <label style="background:white; padding:8px; border-radius:6px;">
+                <input type="checkbox" name="alert_channels" value="telegram" style="width:auto;">
+                📱 تلگرام
+            </label>
+            <label style="background:white; padding:8px; border-radius:6px;">
+                <input type="checkbox" name="alert_channels" value="sms" style="width:auto;">
+                💬 پیامک
+            </label>
+            <label style="background:white; padding:8px; border-radius:6px;">
+                <input type="checkbox" name="alert_channels" value="panel" checked style="width:auto;">
+                🔔 پنل داخلی
+            </label>
+        </div>
+    </div>
+</div>
+
+<div class="box" style="text-align:center;">
+    <button type="submit" class="btn btn-green"><i class="fa-solid fa-save"></i> ذخیره</button>
+    <a href="/users_advanced" class="btn btn-gray"><i class="fa-solid fa-arrow-right"></i> بازگشت</a>
+</div>
+
+</form>
+
+<script>
+function toggleLogin() {
+    var chk = document.querySelector("[name=can_login]");
+    var f = document.getElementById("loginFields");
+    f.style.display = chk.checked ? "grid" : "none";
+    var inputs = f.querySelectorAll("input");
+    inputs.forEach(function(i) { i.required = chk.checked; });
+}
+toggleLogin();
+</script>
+
+{% endblock %}

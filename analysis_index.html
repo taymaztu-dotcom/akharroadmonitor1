@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+{% block title %}تحلیل هوشمند{% endblock %}
+{% block content %}
+
+<div class="box">
+    <h2 style="margin-top:0;"><i class="fa-solid fa-microscope" style="color:#c471f5;"></i> تحلیل هوشمند GPS</h2>
+    <p style="color:#7f8c8d;">تحلیل توقف‌ها، سرویس‌ها، کاندید جبهه کار و خلاصه روزانه از داده‌های GPS</p>
+</div>
+
+<div style="display:grid; grid-template-columns:1fr 1fr; gap:20px;">
+
+    <div class="box" style="background:linear-gradient(135deg,#e0f2fe,#f0f9ff); border-right:4px solid #0284c7;">
+        <h3 style="margin-top:0; color:#0369a1;"><i class="fa-solid fa-truck-monster"></i> تحلیل یک ماشین</h3>
+        <form method="POST" action="/analysis/run">
+            <label>ماشین</label>
+            <select name="machine_id" required>
+                <option value="">— انتخاب کنید —</option>
+                {% for m in machines %}
+                <option value="{{ m.id }}">{{ m.name }} ({{ m.code }}) — {{ m.operational_type }}</option>
+                {% endfor %}
+            </select>
+
+            <label>تاریخ (شمسی)</label>
+            <input type="text" name="date_jalali" value="{{ today }}" placeholder="1405/06/12" required>
+
+            <div style="margin-top:15px;">
+                <button type="submit" class="btn btn-blue"><i class="fa-solid fa-play"></i> اجرای تحلیل</button>
+            </div>
+        </form>
+    </div>
+
+    <div class="box" style="background:linear-gradient(135deg,#dcfce7,#f0fdf4); border-right:4px solid #16a34a;">
+        <h3 style="margin-top:0; color:#15803d;"><i class="fa-solid fa-layer-group"></i> تحلیل همه ماشین‌ها (Batch)</h3>
+        <p style="color:#64748b; font-size:13px;">تحلیل همزمان همه ماشین‌های دارای GPS برای یک روز</p>
+        <form method="POST" action="/analysis/run">
+            <input type="hidden" name="run_all" value="1">
+            <label>تاریخ (شمسی)</label>
+            <input type="text" name="date_jalali" value="{{ today }}" required>
+
+            <div style="margin-top:15px;">
+                <button type="submit" class="btn btn-green"><i class="fa-solid fa-play"></i> اجرای گروهی</button>
+            </div>
+        </form>
+    </div>
+
+</div>
+
+<div class="box" style="background:#fffbeb; border:1px solid #fbbf24;">
+    <h4 style="margin-top:0; color:#92400e;"><i class="fa-solid fa-info-circle"></i> راهنما</h4>
+    <div style="font-size:13px; color:#78350f; line-height:1.9;">
+        <b>تحلیل شامل این مراحل است:</b><br>
+        1️⃣ <b>توقف‌ها:</b> شناسایی توقف‌های عادی/طولانی/مشکوک بر اساس سرعت<br>
+        2️⃣ <b>رویدادهای Zone:</b> ورود/خروج از محدوده‌های تعریف‌شده (بارگیری، تخلیه، کارگاه)<br>
+        3️⃣ <b>سرویس کامیون:</b> تعداد سرویس واقعی از توالی بارگیری → تخلیه<br>
+        4️⃣ <b>کاندید جبهه کار:</b> تشخیص محل احتمالی کار برای بلدوزر/لودر<br>
+        5️⃣ <b>خلاصه روزانه:</b> مسافت، سرعت، ساعت کار مؤثر، ورود/خروج کارگاه
+    </div>
+</div>
+
+<div style="text-align:center; margin-top:20px;">
+    <a href="/truck_services_report" class="btn btn-blue"><i class="fa-solid fa-truck-arrow-right"></i> گزارش سرویس‌ها</a>
+    <a href="/work_fronts_report" class="btn btn-purple"><i class="fa-solid fa-location-crosshairs"></i> جبهه‌های کار</a>
+    {% if is_admin %}
+    <a href="/analysis_settings" class="btn btn-orange"><i class="fa-solid fa-sliders"></i> تنظیمات آستانه‌ها</a>
+    {% endif %}
+</div>
+
+{% endblock %}

@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+{% block title %}مرکز اعلانات{% endblock %}
+{% block content %}
+
+<div class="box">
+    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap;">
+        <div>
+            <h2 style="margin:0;"><i class="fa-solid fa-bell" style="color:#f59e0b;"></i> مرکز اعلانات</h2>
+            <p style="color:#7f8c8d; margin:5px 0;">تاریخچه همه رویدادها و هشدارها</p>
+        </div>
+        <form method="POST" action="/notifications/mark_all_read">
+            <button type="submit" class="btn btn-gray"><i class="fa-solid fa-check-double"></i> علامت‌گذاری همه به خوانده‌شده</button>
+        </form>
+    </div>
+</div>
+
+<div class="box">
+    {% if notifications %}
+    <div style="display:flex; flex-direction:column; gap:8px;">
+        {% for n in notifications %}
+        <div style="background:{% if not n.is_read %}#fef3c7{% else %}#f8fafc{% endif %};
+                    border-right:4px solid {% if n.severity == 'critical' %}#dc2626{% elif n.severity == 'warning' %}#f59e0b{% elif n.severity == 'success' %}#16a34a{% else %}#3498db{% endif %};
+                    padding:12px 15px; border-radius:8px;">
+            <div style="display:flex; justify-content:space-between; align-items:start; gap:10px;">
+                <div style="flex:1;">
+                    <div style="font-weight:bold; color:#2c3e50;">
+                        {% if n.severity == 'critical' %}🚨{% elif n.severity == 'warning' %}⚠️{% elif n.severity == 'success' %}✅{% else %}ℹ️{% endif %}
+                        {{ n.title }}
+                        {% if not n.is_read %}<span style="background:#f59e0b; color:white; font-size:10px; padding:2px 6px; border-radius:8px;">جدید</span>{% endif %}
+                    </div>
+                    {% if n.message %}
+                    <div style="font-size:12px; color:#475569; margin-top:5px;">{{ n.message }}</div>
+                    {% endif %}
+                    <div style="font-size:11px; color:#94a3b8; margin-top:6px;">
+                        <i class="fa-solid fa-clock"></i> {{ n.created_at }}
+                        &nbsp;·&nbsp;
+                        <i class="fa-solid fa-tag"></i> {{ n.notification_type }}
+                    </div>
+                </div>
+                {% if not n.is_read %}
+                <button onclick="markRead({{ n.id }}, this)" class="btn btn-small btn-blue"><i class="fa-solid fa-check"></i></button>
+                {% else %}
+                <span style="font-size:11px; color:#94a3b8;">خوانده شد: {{ n.read_by }}</span>
+                {% endif %}
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div style="text-align:center; padding:40px; color:#94a3b8;">
+        <i class="fa-solid fa-bell-slash" style="font-size:48px;"></i>
+        <div style="margin-top:10px;">هنوز اعلانی ثبت نشده</div>
+    </div>
+    {% endif %}
+</div>
+
+<script>
+function markRead(id, btn) {
+    fetch("/notifications/mark_read/" + id, { method: "POST" })
+        .then(r => r.json())
+        .then(data => {
+            if (data.ok) {
+                btn.parentElement.parentElement.parentElement.style.background = "#f8fafc";
+                btn.remove();
+            }
+        });
+}
+</script>
+
+{% endblock %}

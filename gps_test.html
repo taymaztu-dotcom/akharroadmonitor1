@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block title %}تست موقعیت GPS{% endblock %}
+{% block header_title %}ارسال موقعیت آزمایشی ماشین{% endblock %}
+{% block content %}
+<div class="box form-box">
+    <p>با این صفحه می‌توانی مثل ردیاب، موقعیت یک ماشین را برای سامانه بفرستی. نقشه باید بدون رفرش جابه‌جا شود.</p>
+    <form method="POST" action="/api/gps" id="gps-form">
+        <label>ماشین</label>
+        <select name="machine_code" required>
+            {% for machine in machines %}
+            <option value="{{ machine.code }}">{{ machine.code }} - {{ machine.name }}</option>
+            {% endfor %}
+        </select>
+        <label>عرض جغرافیایی</label>
+        <input type="text" name="lat" value="35.7000" required>
+        <label>طول جغرافیایی</label>
+        <input type="text" name="lng" value="51.4000" required>
+        <label>سرعت</label>
+        <input type="text" name="speed" value="0">
+        <button type="submit" class="btn">ارسال موقعیت</button>
+    </form>
+    <p id="gps-result" style="margin-top:15px; color:#27ae60;"></p>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+    document.getElementById("gps-form").addEventListener("submit", function (event) {
+        event.preventDefault();
+        var formData = new FormData(this);
+        fetch("/api/gps", { method: "POST", body: formData })
+            .then(function (response) { return response.json(); })
+            .then(function (data) {
+                document.getElementById("gps-result").textContent = data.ok ? "موقعیت ارسال شد. نقشه را باز کن و بدون رفرش صبر کن." : "ارسال ناموفق بود.";
+            });
+    });
+</script>
+{% endblock %}

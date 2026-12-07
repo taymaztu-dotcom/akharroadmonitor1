@@ -1,0 +1,25 @@
+# Runtime and secrets
+.env
+.env.*
+!.env.example
+roadmonitor.db
+roadmonitor_before_run.db
+*.db
+*.db-wal
+*.db-shm
+backups/
+static/reports/
+static/anpr_images/
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+
+# Logs and local files
+*.log
+*.tmp
+
+.secret_key

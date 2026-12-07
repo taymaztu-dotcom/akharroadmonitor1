@@ -1,0 +1,85 @@
+{% extends "base.html" %}
+{% block title %}ویرایش ماشین{% endblock %}
+{% block content %}
+
+<div class="box">
+    <h2 style="color:#2c3e50; margin-top:0;"><i class="fa-solid fa-pen"></i> ویرایش ماشین — {{ machine.name }}</h2>
+
+    <form method="POST">
+
+        <div style="background:linear-gradient(135deg,#e0f2fe,#f0f9ff); border-right:4px solid #0284c7; padding:18px; border-radius:10px; margin:20px 0;">
+            <h3 style="margin-top:0; color:#0369a1;">📌 اطلاعات پایه</h3>
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:15px;">
+                <div><label>کد دستگاه</label><input type="text" name="code" value="{{ machine.code }}" required></div>
+                <div><label>نام ماشین</label><input type="text" name="name" value="{{ machine.name }}" required></div>
+                <div><label>نوع ماشین</label><input type="text" name="type" value="{{ machine.type }}" required></div>
+                <div><label>شماره پلاک</label><input type="text" name="plate" value="{{ machine.plate or '' }}"></div>
+                <div><label>نام راننده</label><input type="text" name="driver" value="{{ machine.driver or '' }}"></div>
+                <div><label>تاریخ ساخت</label><input type="text" name="manufacture_date" value="{{ machine.manufacture_date or '' }}"></div>
+                <div><label>سریال دستگاه</label><input type="text" name="serial_number" value="{{ machine.serial_number or '' }}"></div>
+                <div>
+                    <label>وضعیت فعالیت</label>
+                    <select name="active_status">
+                        <option value="فعال" {% if machine.active_status == 'فعال' %}selected{% endif %}>فعال</option>
+                        <option value="غیرفعال" {% if machine.active_status == 'غیرفعال' %}selected{% endif %}>غیرفعال</option>
+                        <option value="در تعمیرگاه" {% if machine.active_status == 'در تعمیرگاه' %}selected{% endif %}>در تعمیرگاه</option>
+                    </select>
+                </div>
+                <div>
+                    <label>وضعیت استقرار</label>
+                    <input type="text" name="operation_status" value="{{ machine.operation_status or '' }}">
+                </div>
+            </div>
+        </div>
+
+        <div style="background:linear-gradient(135deg,#dcfce7,#f0fdf4); border-right:4px solid #16a34a; padding:18px; border-radius:10px; margin:20px 0;">
+            <h3 style="margin-top:0; color:#15803d;">🎯 نوع عملیاتی</h3>
+            <label>الگوی عملیاتی</label>
+            <select name="operational_type" required>
+                {% for t in operational_types %}
+                <option value="{{ t }}" {% if machine.operational_type == t %}selected{% endif %}>{{ t }}</option>
+                {% endfor %}
+            </select>
+
+            <label style="margin-top:15px;">پارک شبانه (Zone)</label>
+            <select name="night_park_zone_id">
+                <option value="">— انتخاب کنید —</option>
+                {% for z in zones %}
+                <option value="{{ z.id }}" {% if machine.night_park_zone_id == z.id %}selected{% endif %}>{{ z.zone_name }} ({{ z.zone_type }})</option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <div style="background:linear-gradient(135deg,#fef3c7,#fffbeb); border-right:4px solid #d97706; padding:18px; border-radius:10px; margin:20px 0;">
+            <h3 style="margin-top:0; color:#b45309;">📡 GPS و ردیاب</h3>
+            <label>
+                <input type="checkbox" name="has_gps" value="1" {% if machine.has_gps %}checked{% endif %} style="width:auto;">
+                این ماشین دارای GPS است
+            </label>
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:15px; margin-top:10px;">
+                <div><label>کد GPS داخلی</label><input type="text" name="gps_code" value="{{ machine.gps_code or '' }}"></div>
+                <div><label>نوع GPS (مدل)</label><input type="text" name="gps_type" value="{{ machine.gps_type or '' }}"></div>
+                <div><label>IMEI ردیاب</label><input type="text" name="imei" value="{{ machine.imei or '' }}"></div>
+                <div><label>شماره سیم‌کارت</label><input type="text" name="sim_card_number" value="{{ machine.sim_card_number or '' }}"></div>
+                <div>
+                    <label>اپراتور سیم‌کارت</label>
+                    <select name="sim_operator">
+                        <option value="">— انتخاب —</option>
+                        {% for op in ['همراه اول', 'ایرانسل', 'رایتل', 'سایر'] %}
+                        <option value="{{ op }}" {% if machine.sim_operator == op %}selected{% endif %}>{{ op }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+            </div>
+            <label>یادداشت نصب</label>
+            <textarea name="installation_notes" rows="2">{{ machine.installation_notes or '' }}</textarea>
+        </div>
+
+        <div style="margin-top:25px; display:flex; gap:10px; flex-wrap:wrap;">
+            <button type="submit" class="btn btn-green"><i class="fa-solid fa-save"></i> ذخیره تغییرات</button>
+            <a href="/machines" class="btn btn-gray"><i class="fa-solid fa-arrow-right"></i> بازگشت</a>
+        </div>
+    </form>
+</div>
+
+{% endblock %}

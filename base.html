@@ -1,0 +1,630 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta charset="UTF-8">
+    <meta name="csrf-token" content="{{ csrf_token() }}">
+    <title>{% block title %}سامانه پایش عملکرد{% endblock %}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <style>
+        @font-face {
+            font-family: 'BNazanin';
+            src: url("{{ url_for('static', filename='fonts/BNazanin.ttf') }}") format('truetype');
+            font-display: swap;
+        }
+        @font-face {
+            font-family: 'BNasim';
+            src: url("{{ url_for('static', filename='fonts/BNasim.ttf') }}") format('truetype');
+            font-display: swap;
+        }
+        @font-face {
+            font-family: 'BZar';
+            src: url("{{ url_for('static', filename='fonts/BZar.ttf') }}") format('truetype');
+            font-display: swap;
+        }
+        @font-face {
+            font-family: 'BTitr';
+            src: url("{{ url_for('static', filename='fonts/BTitr.ttf') }}") format('truetype');
+            font-display: swap;
+        }
+
+        body {
+            font-family: 'BNazanin', Tahoma, Arial, sans-serif;
+            font-size: 16px;
+            margin: 0;
+            padding: 0;
+            background: #f4f6fa;
+        }
+
+        h1, h2, h3 { font-family: 'BTitr', 'BNazanin', Tahoma, sans-serif; }
+        .userbar, .sb-popup a, .btn, .sb-item { font-family: 'BNasim', 'BNazanin', Tahoma, sans-serif; }
+        table, th, td { font-family: 'BZar', 'BNazanin', Tahoma, sans-serif; font-size: 15px; }
+
+        .main-header {
+            background: linear-gradient(135deg, #1a2942, #2c3e50, #1a2942);
+            color: white;
+            padding: 26px 40px;
+            text-align: center;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.25);
+        }
+        .main-header h1 {
+            margin: 0;
+            font-family: 'BTitr', 'BNazanin', Tahoma, sans-serif;
+            font-size: 48px;
+            font-weight: bold;
+            letter-spacing: 4px;
+            text-shadow: 0 3px 6px rgba(0,0,0,0.5);
+            background: linear-gradient(90deg, #ffffff, #f1c40f, #ffffff);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        .main-header .subtitle {
+            font-size: 14px;
+            opacity: 0.85;
+            margin-top: 8px;
+            letter-spacing: 1px;
+        }
+
+        .userbar {
+            background: #0f1a2b;
+            color: #cbd5e1;
+            padding: 6px 20px;
+            font-size: 13px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .userbar a { color:#ecf0f1; text-decoration:none; margin:0 6px; padding:3px 8px; border-radius:4px; }
+        .userbar a:hover { background: rgba(255,255,255,0.1); }
+        .userbar .exit { color:#ff6b6b; }
+        .userbar .company { font-weight:bold; color:#f1c40f; }
+
+        .layout {
+            display: flex;
+            min-height: calc(100vh - 130px);
+            position: relative;
+        }
+
+        .sidebar {
+            width: 76px;
+            background:
+                radial-gradient(circle at 50% 0%, rgba(64,196,255,0.18), transparent 34%),
+                linear-gradient(180deg, #263d57 0%, #142438 55%, #0c1728 100%);
+            padding: 16px 0;
+            display: flex;
+            flex-direction: column;
+            gap: 13px;
+            box-shadow: inset -1px 0 rgba(255,255,255,0.08), -8px 0 24px rgba(0,0,0,0.22);
+            flex-shrink: 0;
+            position: relative;
+            z-index: 500;
+        }
+
+        .sb-item {
+            --icon-color: #8fdcff;
+            --icon-bg: linear-gradient(145deg, #54779a, #1c3048);
+            position: relative;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            width: 52px;
+            height: 52px;
+            min-height: 52px;
+            margin: 0 auto;
+            background: linear-gradient(145deg, rgba(73,104,137,0.95), rgba(18,35,56,0.98));
+            border: 1px solid rgba(255,255,255,0.16);
+            border-radius: 16px;
+            color: var(--icon-color);
+            font-size: 22px;
+            cursor: pointer;
+            transition: transform 0.25s cubic-bezier(.2,.8,.2,1), box-shadow 0.25s, filter 0.25s;
+            text-decoration: none;
+            flex-shrink: 0;
+            box-shadow:
+                inset 2px 2px 5px rgba(255,255,255,0.18),
+                inset -4px -5px 8px rgba(0,0,0,0.28),
+                0 5px 0 #0b1727,
+                0 10px 18px rgba(0,0,0,0.28);
+        }
+
+        .sb-item::before {
+            content: "";
+            position: absolute;
+            inset: 2px;
+            border-radius: 13px;
+            background: linear-gradient(125deg, rgba(255,255,255,0.32), transparent 30%, transparent 70%, rgba(0,0,0,0.16));
+            pointer-events: none;
+        }
+
+        .sb-item > i {
+            position: relative;
+            z-index: 1;
+            display: grid;
+            place-items: center;
+            width: 35px;
+            height: 35px;
+            border-radius: 12px;
+            color: var(--icon-color);
+            background: var(--icon-bg);
+            text-shadow: 0 2px 0 rgba(0,0,0,0.45), 0 0 12px currentColor;
+            box-shadow: inset 1px 1px 3px rgba(255,255,255,0.34), 0 3px 7px rgba(0,0,0,0.28);
+            transition: transform 0.28s cubic-bezier(.2,.8,.2,1), filter 0.28s, box-shadow 0.28s;
+            animation: iconFloat 3.6s ease-in-out infinite;
+        }
+        .sb-item > i::before { position: relative; z-index: 2; }
+        .sb-item > i::after {
+            content: "";
+            position: absolute;
+            inset: 2px;
+            border-radius: 10px;
+            background: linear-gradient(115deg, rgba(255,255,255,0.42), transparent 35%, transparent 70%, rgba(255,255,255,0.08));
+            opacity: .8;
+            pointer-events: none;
+        }
+
+        @keyframes iconFloat {
+            0%, 100% { transform: translateY(0) scale(1); }
+            50% { transform: translateY(-2px) scale(1.035); }
+        }
+        @keyframes iconPop {
+            0% { transform: translateY(0) scale(1); }
+            55% { transform: translateY(-4px) scale(1.17); }
+            100% { transform: translateY(-2px) scale(1.1); }
+        }
+        .sb-item:nth-child(2) > i { animation-delay: -.4s; }
+        .sb-item:nth-child(3) > i { animation-delay: -.8s; }
+        .sb-item:nth-child(4) > i { animation-delay: -1.2s; }
+        .sb-item:nth-child(5) > i { animation-delay: -1.6s; }
+        .sb-item:nth-child(6) > i { animation-delay: -2s; }
+        .sb-item:nth-child(7) > i { animation-delay: -2.4s; }
+        .sb-item:nth-child(8) > i { animation-delay: -2.8s; }
+
+        .sb-item:hover {
+            filter: brightness(1.14) saturate(1.15);
+            transform: translateY(-3px) scale(1.045);
+            box-shadow:
+                inset 2px 2px 5px rgba(255,255,255,0.23),
+                inset -4px -5px 8px rgba(0,0,0,0.25),
+                0 6px 0 #0b1727,
+                0 16px 26px rgba(0,0,0,0.42),
+                0 0 22px rgba(120,190,255,0.38);
+        }
+
+        .sb-item:hover > i { animation: iconPop .42s cubic-bezier(.2,.8,.2,1) both; filter: drop-shadow(0 5px 5px rgba(0,0,0,0.4)) brightness(1.12); box-shadow: inset 1px 1px 4px rgba(255,255,255,0.5), 0 7px 14px rgba(0,0,0,0.32), 0 0 18px currentColor; }
+.sb-item.active {
+            background: linear-gradient(145deg, #6d7ff2, #432d79);
+            --icon-color: #fff4a8;
+            --icon-bg: linear-gradient(145deg, #9ca8ff, #4d35a1);
+            box-shadow:
+                inset 2px 2px 6px rgba(255,255,255,0.3),
+                inset -5px -6px 10px rgba(28,13,71,0.35),
+                0 5px 0 #241744,
+                0 12px 24px rgba(68,43,130,0.5),
+                0 0 22px rgba(139,92,246,0.48);
+        }
+
+        .sb-item:nth-child(2) { --icon-color: #6ed8ff; --icon-bg: linear-gradient(145deg, #276b98, #103149); }
+        .sb-item:nth-child(3) { --icon-color: #72f1bd; --icon-bg: linear-gradient(145deg, #15806f, #0e3d42); }
+        .sb-item:nth-child(4) { --icon-color: #ffd166; --icon-bg: linear-gradient(145deg, #b66b1f, #4b2a16); }
+        .sb-item:nth-child(5) { --icon-color: #c4a7ff; --icon-bg: linear-gradient(145deg, #7650ac, #2e205a); }
+        .sb-item:nth-child(6) { --icon-color: #ff9f80; --icon-bg: linear-gradient(145deg, #b74c3c, #542332); }
+        .sb-item:nth-child(7) { --icon-color: #ff89d6; --icon-bg: linear-gradient(145deg, #a33e86, #4d204e); }
+        .sb-item:nth-child(8) { --icon-color: #ffdb6e; --icon-bg: linear-gradient(145deg, #8a6c23, #45351c); }
+        .sb-item:nth-child(9) { --icon-color: #8fdcff; --icon-bg: linear-gradient(145deg, #287b9e, #163956); }
+
+        .sb-popup {
+            position: absolute;
+            right: 62px;
+            top: -8px;
+            background: linear-gradient(145deg, rgba(255,255,255,0.98), rgba(236,243,251,0.98));
+            border-radius: 18px;
+            box-shadow: 0 18px 38px rgba(0,0,0,0.34), 0 2px 0 rgba(255,255,255,0.9) inset;
+            padding: 13px;
+            display: none;
+            gap: 8px;
+            flex-wrap: nowrap;
+            z-index: 9999;
+            border: 1px solid rgba(255,255,255,0.95);
+            max-width: 90vw;
+            transform: translateX(0);
+            transform-origin: right center;
+        }
+
+        .sb-popup::after {
+            content: "";
+            position: absolute;
+            right: -20px;
+            top: 0;
+            width: 25px;
+            height: 100%;
+            background: transparent;
+        }
+        .sb-popup::before {
+            content: "";
+            position: absolute;
+            right: -6px;
+            top: 20px;
+            width: 12px;
+            height: 12px;
+            background: white;
+            transform: rotate(45deg);
+            border-right: 1px solid #dbe2eb;
+            border-top: 1px solid #dbe2eb;
+        }
+        .sb-item:hover .sb-popup, .sb-popup:hover {
+            display: flex;
+            animation: popupSlideIn 0.22s ease-out both;
+        }
+
+        @keyframes popupSlideIn {
+            from { opacity: 0; transform: translateX(10px) scale(0.97); }
+            to { opacity: 1; transform: translateX(0) scale(1); }
+        }
+
+        .sb-popup a {
+            position: relative;
+            overflow: hidden;
+            padding: 9px 13px;
+            border: 1px solid rgba(255,255,255,0.35);
+            border-radius: 11px;
+            text-decoration: none;
+            color: white;
+            font-size: 13px;
+            font-weight: 600;
+            white-space: nowrap;
+            box-shadow:
+                inset 1px 1px 2px rgba(255,255,255,0.35),
+                inset -2px -3px 4px rgba(0,0,0,0.18),
+                0 4px 0 rgba(39,55,77,0.5),
+                0 7px 10px rgba(0,0,0,0.18);
+            transition: transform 0.18s cubic-bezier(.2,.8,.2,1), box-shadow 0.18s, filter 0.18s;
+        }
+        .sb-popup a::after {
+            content: "";
+            position: absolute;
+            top: -45%;
+            left: -20%;
+            width: 35%;
+            height: 190%;
+            background: rgba(255,255,255,0.27);
+            transform: rotate(25deg);
+            transition: left 0.35s ease;
+            pointer-events: none;
+        }
+        .sb-popup a:hover {
+            filter: brightness(1.12) saturate(1.18);
+            transform: translateY(-3px) scale(1.035);
+            box-shadow:
+                inset 1px 1px 2px rgba(255,255,255,0.42),
+                inset -2px -3px 4px rgba(0,0,0,0.16),
+                0 5px 0 rgba(39,55,77,0.55),
+                0 12px 18px rgba(0,0,0,0.25);
+        }
+        .sb-popup a:hover::after { left: 115%; }
+        .sb-popup a i {
+            margin-left: 5px;
+            filter: drop-shadow(0 2px 1px rgba(0,0,0,0.35));
+        }
+
+        .mnu-dash    { background: linear-gradient(135deg, #667eea, #764ba2); }
+        .mnu-machine { background: linear-gradient(135deg, #3498db, #2980b9); }
+        .mnu-person  { background: linear-gradient(135deg, #11998e, #38ef7d); }
+        .mnu-time    { background: linear-gradient(135deg, #fc4a1a, #f7b733); }
+        .mnu-report  { background: linear-gradient(135deg, #c471f5, #fa71cd); }
+        .mnu-config  { background: linear-gradient(135deg, #6a11cb, #2575fc); }
+        .mnu-map     { background: linear-gradient(135deg, #16a085, #f4d03f); }
+        .mnu-device  { background: linear-gradient(135deg, #eb3349, #f45c43); }
+        .mnu-cal     { background: linear-gradient(135deg, #0f3443, #34e89e); }
+        .mnu-user    { background: linear-gradient(135deg, #834d9b, #d04ed6); }
+
+        .content { flex:1; padding:20px; position:relative; z-index:1; }
+            .sb-icon-art {
+            display: flex !important;
+            align-items: center !important;
+            justify-content: center !important;
+            width: 100% !important;
+            height: 100% !important;
+            opacity: 1 !important;
+            visibility: visible !important;
+            position: relative !important;
+            z-index: 2 !important;
+        }
+        .sb-icon-art svg {
+            display: block !important;
+            width: 26px !important;
+            height: 26px !important;
+            stroke: #ffffff !important;
+            stroke-width: 2.2 !important;
+            stroke-linecap: round !important;
+            stroke-linejoin: round !important;
+            fill: none !important;
+            opacity: 1 !important;
+            visibility: visible !important;
+        }
+        .sb-icon-art svg .fill {
+            fill: rgba(255, 255, 255, 0.25) !important;
+        }
+        </style>
+</head>
+<body>
+
+    <div class="userbar">
+        <div>
+            <span class="company">{{ company_name }}</span>
+            {% if current_project %}<span style="opacity:0.7;">| {{ current_project.name }}</span>{% endif %}
+        </div>
+        <div>
+            {% if session.full_name %}
+            <span><i class="fa-solid fa-user"></i> {{ session.full_name }}</span>
+            <a href="/select_project"><i class="fa-solid fa-arrows-rotate"></i> تعویض پروژه</a>
+            <span><i class="fa-solid fa-clock"></i> به‌روزرسانی: <span id="update-timer">۰ ثانیه پیش</span></span>
+            <a href="/logout" class="exit"><i class="fa-solid fa-right-from-bracket"></i> خروج</a>
+            {% endif %}
+        </div>
+    </div>
+
+    <div class="main-header">
+        <h1>سـامـانـه پـایـش عـمـلـکـرد</h1>
+        <div class="subtitle">ماشین‌آلات و پرسنل — پروژه‌های راه‌سازی و عمرانی</div>
+    </div>
+
+    <div class="layout">
+
+        <div class="sidebar">
+
+            <a href="/" class="sb-item active" title="عمومی">
+                <span class="sb-icon-art" aria-hidden="true">
+                    <svg viewBox="0 0 48 48"><path d="M7 22.5 24 8l17 14.5"/><path d="M11 20v20h26V20"/><path class="fill" d="M19 40V27h10v13"/><path d="M16 24h5M27 24h5"/></svg>
+                </span>
+                <div class="sb-popup">
+                    <a href="/" class="mnu-dash"><i class="fa-solid fa-gauge-high"></i> داشبورد</a>
+                    <a href="/map" class="mnu-map"><i class="fa-solid fa-map"></i> نقشه</a>
+                    <a href="/calendar" class="mnu-cal"><i class="fa-solid fa-calendar-days"></i> تقویم</a>
+                    <a href="/notifications" class="mnu-report"><i class="fa-solid fa-bell"></i> اعلانات</a>
+                </div>
+            </a>
+
+            <div class="sb-item" title="ماشین‌آلات">
+                <span class="sb-icon-art" aria-hidden="true">
+                    <svg viewBox="0 0 48 48"><path class="fill" d="M6 18h23v15H6zM29 23h7l6 7v3H29z"/><path d="M6 18h23v15H6zM29 23h7l6 7v3H29z"/><circle cx="15" cy="36" r="4"/><circle cx="35" cy="36" r="4"/><path d="M33 23v7h9M10 23h9"/></svg>
+                </span>
+                <div class="sb-popup">
+                    <a href="/machines" class="mnu-machine"><i class="fa-solid fa-list"></i> لیست</a>
+                    <a href="/add_machine_form" class="mnu-machine"><i class="fa-solid fa-plus"></i> افزودن</a>
+                    <a href="/worklogs" class="mnu-time"><i class="fa-solid fa-history"></i> کارکردها</a>
+                    <a href="/add_worklog_form" class="mnu-time"><i class="fa-solid fa-clock"></i> ثبت کارکرد</a>
+                    <a href="/report" class="mnu-report"><i class="fa-solid fa-chart-bar"></i> گزارش</a>
+                </div>
+            </div>
+
+            <div class="sb-item" title="پرسنل و حضور">
+                <span class="sb-icon-art" aria-hidden="true">
+                    <svg viewBox="0 0 48 48"><circle cx="24" cy="15" r="6"/><circle cx="11" cy="20" r="4"/><circle cx="37" cy="20" r="4"/><path d="M13 38c1-8 5-12 11-12s10 4 11 12M4 37c.5-5 3-8 7-8 2 0 4 1 5 3M44 37c-.5-5-3-8-7-8-2 0-4 1-5 3"/></svg>
+                </span>
+                <div class="sb-popup">
+                    <a href="/personnel" class="mnu-person"><i class="fa-solid fa-list"></i> لیست پرسنل</a>
+                    <a href="/add_personnel_form" class="mnu-person"><i class="fa-solid fa-user-plus"></i> افزودن</a>
+                    <a href="/personnel_attendance" class="mnu-time"><i class="fa-solid fa-eye"></i> تردد‌ها</a>
+                    <a href="/add_personnel_attendance_form" class="mnu-time"><i class="fa-solid fa-fingerprint"></i> ثبت تردد</a>
+                    <a href="/attendance_device" class="mnu-device"><i class="fa-solid fa-plug"></i> دستگاه ZK</a>
+                    <a href="/monthly_report" class="mnu-report"><i class="fa-solid fa-chart-line"></i> گزارش ماهانه</a>
+                </div>
+            </div>
+
+            <div class="sb-item" title="الگو و تقویم">
+                <span class="sb-icon-art" aria-hidden="true">
+                    <svg viewBox="0 0 48 48"><rect x="7" y="10" width="34" height="31" rx="5"/><path d="M7 19h34M15 6v8M33 6v8"/><path class="pulse" d="m16 30 5 5 11-12"/></svg>
+                </span>
+                <div class="sb-popup">
+                    <a href="/work_patterns" class="mnu-config"><i class="fa-solid fa-list"></i> الگوها</a>
+                    <a href="/work_patterns/add" class="mnu-config"><i class="fa-solid fa-plus"></i> افزودن الگو</a>
+                    <a href="/holidays" class="mnu-config"><i class="fa-solid fa-mosque"></i> تعطیلات</a>
+                    <a href="/leaves" class="mnu-config"><i class="fa-solid fa-umbrella-beach"></i> مرخصی</a>
+                    <a href="/exceptions" class="mnu-device"><i class="fa-solid fa-triangle-exclamation"></i> استثناها</a>
+                    <a href="/zones" class="mnu-map"><i class="fa-solid fa-map-location-dot"></i> محدوده‌ها</a>
+                </div>
+            </div>
+
+            <div class="sb-item" title="GPS و تحلیل">
+                <span class="sb-icon-art" aria-hidden="true">
+                    <svg viewBox="0 0 48 48"><path d="M12 37h24M24 37V25"/><path class="fill" d="M16 25c4-7 12-7 16 0z"/><path d="M11 17c7-8 19-8 26 0M6 12c10-11 26-11 36 0"/><circle cx="24" cy="23" r="3"/></svg>
+                </span>
+                <div class="sb-popup">
+                    <a href="/tracker_dashboard" class="mnu-map"><i class="fa-solid fa-satellite"></i> داشبورد زنده</a>
+                    <a href="/live_map" class="mnu-map"><i class="fa-solid fa-map"></i> نقشه زنده</a>
+                    <a href="/analysis" class="mnu-report"><i class="fa-solid fa-microscope"></i> تحلیل هوشمند</a>
+                    <a href="/truck_services_report" class="mnu-time"><i class="fa-solid fa-truck-arrow-right"></i> سرویس کامیون‌ها</a>
+                    <a href="/service_targets" class="mnu-time"><i class="fa-solid fa-bullseye"></i> سرویس‌های هدف</a>
+                    <a href="/work_fronts_report" class="mnu-config"><i class="fa-solid fa-location-crosshairs"></i> جبهه‌های کار</a>
+                </div>
+            </div>
+
+            <div class="sb-item" title="محور پروژه">
+                <span class="sb-icon-art" aria-hidden="true">
+                    <svg viewBox="0 0 48 48"><path d="M9 36c8 0 7-13 15-13s7 13 15 13"/><circle class="fill" cx="9" cy="36" r="4"/><circle class="fill" cx="24" cy="23" r="4"/><circle class="fill" cx="39" cy="36" r="4"/><path d="M9 36c8 0 7-13 15-13s7 13 15 13"/></svg>
+                </span>
+                <div class="sb-popup">
+                    <a href="/project_corridor" class="mnu-config"><i class="fa-solid fa-route"></i> تعریف محور</a>
+                    <a href="/corridor_status" class="mnu-report"><i class="fa-solid fa-road"></i> کیلومترشمار</a>
+                    {% if is_admin %}
+                    <a href="/tracker_connections" class="mnu-device"><i class="fa-solid fa-plug"></i> لاگ ردیاب</a>
+                    {% endif %}
+                </div>
+            </div>
+
+            <div class="sb-item" title="پلاک‌خوان">
+                <span class="sb-icon-art" aria-hidden="true">
+                    <svg viewBox="0 0 48 48"><rect x="6" y="13" width="36" height="24" rx="6"/><circle cx="24" cy="25" r="8"/><circle class="fill" cx="24" cy="25" r="3"/><path d="M14 13l3-5h10l3 5"/></svg>
+                </span>
+                <div class="sb-popup">
+                    <a href="/anpr_events" class="mnu-device"><i class="fa-solid fa-list"></i> رویدادها</a>
+                    <a href="/anpr_events?unknown=1" class="mnu-device"><i class="fa-solid fa-triangle-exclamation"></i> پلاک ناشناس</a>
+                    <a href="/anpr_cameras" class="mnu-map"><i class="fa-solid fa-video"></i> دوربین‌ها</a>
+                    <a href="/plate_whitelist" class="mnu-config"><i class="fa-solid fa-id-card"></i> پلاک‌های شناخته</a>
+                    {% if is_admin %}
+                    <a href="/anpr_settings" class="mnu-user"><i class="fa-solid fa-sliders"></i> تنظیمات</a>
+                    {% endif %}
+                </div>
+            </div>
+
+            {% if is_admin %}
+            <div class="sb-item" title="گزارش و هشدار">
+                <span class="sb-icon-art" aria-hidden="true">
+                    <svg viewBox="0 0 48 48"><path class="fill" d="M12 35h24l-3-5V21a9 9 0 0 0-18 0v9z"/><path d="M12 35h24M20 40h8M15 30V21a9 9 0 0 1 18 0v9"/><circle class="pulse" cx="36" cy="13" r="4"/></svg>
+                </span>
+                <div class="sb-popup">
+                    <a href="/alert_rules" class="mnu-device"><i class="fa-solid fa-bell"></i> قوانین هشدار</a>
+                    <a href="/scheduler_status" class="mnu-user"><i class="fa-solid fa-clock"></i> زمان‌بند</a>
+                    <a href="/report_history" class="mnu-report"><i class="fa-solid fa-file-lines"></i> تاریخچه گزارش</a>
+                    <a href="/company_settings" class="mnu-user"><i class="fa-solid fa-building"></i> مشخصات شرکت</a>
+                    <a href="/telegram_settings" class="mnu-user"><i class="fa-brands fa-telegram"></i> تلگرام</a>
+                    <a href="/analysis_settings" class="mnu-user"><i class="fa-solid fa-sliders"></i> تنظیمات تحلیل</a>
+                    <a href="/machine_type_settings" class="mnu-config"><i class="fa-solid fa-truck-monster"></i> تنظیمات نوع ماشین</a>
+                </div>
+            </div>
+            {% endif %}
+
+            <div class="sb-item" title="مدیریت سیستم">
+                <span class="sb-icon-art" aria-hidden="true">
+                    <svg viewBox="0 0 48 48"><path class="spin" d="M24 10l3 3 5-1 2 4 5 2-1 5 3 3-3 3 1 5-5 2-2 4-5-1-3 3-3-3-5 1-2-4-5-2 1-5-3-3 3-3-1-5 5-2 2-4 5 1z"/><circle cx="24" cy="24" r="6"/><circle class="fill" cx="24" cy="24" r="2"/></svg>
+                </span>
+                <div class="sb-popup">
+                    <a href="/my_profile" class="mnu-user"><i class="fa-solid fa-user-circle"></i> پروفایل من</a>
+                    <a href="/change_password" class="mnu-user"><i class="fa-solid fa-lock"></i> تغییر رمز</a>
+                    <a href="/projects" class="mnu-user"><i class="fa-solid fa-folder"></i> پروژه‌ها</a>
+                    <a href="/settings" class="mnu-user"><i class="fa-solid fa-sliders"></i> تنظیمات</a>
+                    {% if is_admin %}
+                    <a href="/users_advanced" class="mnu-user"><i class="fa-solid fa-users"></i> کاربران</a>
+                    <a href="/roles" class="mnu-user"><i class="fa-solid fa-user-shield"></i> نقش‌ها</a>
+                    <a href="/recipients" class="mnu-report"><i class="fa-solid fa-paper-plane"></i> گیرندگان</a>
+                    <a href="/audit_log" class="mnu-user"><i class="fa-solid fa-clipboard-list"></i> لاگ تغییرات</a>
+                    <a href="/backups" class="mnu-user"><i class="fa-solid fa-database"></i> پشتیبان‌گیری</a>
+                    <a href="/gps_test" class="mnu-user"><i class="fa-solid fa-satellite-dish"></i> تست GPS</a>
+                    {% endif %}
+                </div>
+            </div>
+
+        </div>
+
+        <div class="content">{% block content %}{% endblock %}</div>
+
+    </div>
+
+    <div class="footer" style="text-align:center; padding:15px; background:#2c3e50; color:#bdc3c7; font-size:13px;">
+        <div>تمامی حقوق مادی و معنوی این سامانه محفوظ و متعلق به دکتر سعید داداشی می‌باشد.</div>
+        <div style="margin-top:4px; opacity:0.7;">طراحی و توسعه توسط {{ developer_name }}</div>
+    </div>
+
+    <!-- Toast Notifications -->
+    <div id="toast-container" style="position:fixed; top:20px; left:20px; z-index:99999; display:flex; flex-direction:column; gap:10px; pointer-events:none;"></div>
+    <style>
+        .toast {
+            background: white;
+            padding: 14px 20px;
+            border-radius: 10px;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.25);
+            min-width: 280px;
+            max-width: 400px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-family: 'BNazanin', Tahoma, sans-serif;
+            font-size: 14px;
+            pointer-events: auto;
+            animation: slideIn 0.3s ease;
+            border-right: 4px solid;
+        }
+        .toast.success { border-color: #16a34a; }
+        .toast.error { border-color: #dc2626; }
+        .toast.warning { border-color: #f59e0b; }
+        .toast.info { border-color: #3498db; }
+        .toast .icon { font-size: 22px; }
+        .toast.success .icon { color: #16a34a; }
+        .toast.error .icon { color: #dc2626; }
+        .toast.warning .icon { color: #f59e0b; }
+        .toast.info .icon { color: #3498db; }
+        .toast .close {
+            margin-right: auto;
+            cursor: pointer;
+            color: #94a3b8;
+            font-size: 18px;
+            background: none;
+            border: none;
+        }
+        @keyframes slideIn {
+            from { transform: translateX(-100%); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+        @keyframes slideOut {
+            to { transform: translateX(-100%); opacity: 0; }
+        }
+        .toast.hiding { animation: slideOut 0.3s ease forwards; }
+    </style>
+
+    <script>
+        var updateReferenceTime = new Date().getTime();
+        function updateTimer() {
+            var diffSeconds = Math.max(0, Math.floor((new Date().getTime() - updateReferenceTime) / 1000));
+            var hours = Math.floor(diffSeconds / 3600);
+            var minutes = Math.floor((diffSeconds % 3600) / 60);
+            var seconds = diffSeconds % 60;
+            var text = "";
+            if (hours > 0) text += hours + " ساعت و ";
+            if (hours > 0 || minutes > 0) text += minutes + " دقیقه و ";
+            text += seconds + " ثانیه پیش";
+            var el = document.getElementById("update-timer");
+            if (el) el.textContent = text;
+        }
+        window.resetUpdateTimer = function () { updateReferenceTime = new Date().getTime(); updateTimer(); };
+        updateTimer();
+        setInterval(updateTimer, 1000);
+
+        window.showToast = function(message, type) {
+            type = type || "info";
+            var container = document.getElementById("toast-container");
+            var toast = document.createElement("div");
+            toast.className = "toast " + type;
+            var icons = { success: "✅", error: "❌", warning: "⚠️", info: "ℹ️" };
+            toast.innerHTML = '<span class="icon">' + (icons[type] || "🔔") + '</span>' +
+                              '<span>' + message + '</span>' +
+                              '<button class="close" onclick="this.parentElement.classList.add(\'hiding\'); setTimeout(function(){this.parentElement.remove();}.bind(this), 300);">×</button>';
+            container.appendChild(toast);
+            setTimeout(function() {
+                if (toast.parentElement) {
+                    toast.classList.add("hiding");
+                    setTimeout(function() { toast.remove(); }, 300);
+                }
+            }, 4000);
+        };
+    </script>
+    <script>
+        (function () {
+            const meta = document.querySelector('meta[name="csrf-token"]');
+            const token = meta ? meta.getAttribute('content') : '';
+            document.addEventListener('DOMContentLoaded', function () {
+                document.querySelectorAll('form[method="POST"], form[method="post"], form[method="PUT"], form[method="DELETE"]').forEach(function (form) {
+                    if (!form.querySelector('input[name="_csrf_token"]')) {
+                        const input = document.createElement('input');
+                        input.type = 'hidden'; input.name = '_csrf_token'; input.value = token;
+                        form.appendChild(input);
+                    }
+                });
+            });
+            const originalFetch = window.fetch;
+            window.fetch = function (input, init) {
+                init = init || {};
+                const method = String(init.method || 'GET').toUpperCase();
+                if (token && ['POST', 'PUT', 'PATCH', 'DELETE'].includes(method)) {
+                    const headers = new Headers(init.headers || {});
+                    if (!headers.has('X-CSRFToken')) headers.set('X-CSRFToken', token);
+                    init.headers = headers;
+                }
+                return originalFetch(input, init);
+            };
+        })();
+    </script>
+    {% block scripts %}{% endblock %}
+</body>
+</html>

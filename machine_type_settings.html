@@ -1,0 +1,173 @@
+{% extends "base.html" %}
+{% block title %}تنظیمات تحلیل ماشین‌آلات{% endblock %}
+{% block content %}
+
+<div class="box">
+    <h2 style="margin-top:0;"><i class="fa-solid fa-sliders" style="color:#834d9b;"></i> تنظیمات تحلیل به تفکیک نوع ماشین</h2>
+    <p style="color:#7f8c8d;">برای هر نوع ماشین، آستانه‌ها و شاخص‌های تحلیل جداگانه تنظیم می‌شود</p>
+</div>
+
+<!-- تب‌ها -->
+<div class="box" style="padding:8px;">
+    <div style="display:flex; flex-wrap:wrap; gap:6px;">
+        {% for s in settings %}
+        <button onclick="showTab({{ s.id }})" id="tab-btn-{{ s.id }}" class="tab-btn"
+            style="padding:8px 14px; border:none; border-radius:8px; cursor:pointer; background:#f1f5f9; font-family:inherit; font-size:13px;">
+            {{ s.icon }} {{ s.display_name }} <span style="opacity:0.6;">({{ s.machines_count }})</span>
+        </button>
+        {% endfor %}
+    </div>
+</div>
+
+{% for s in settings %}
+<div id="tab-{{ s.id }}" class="tab-content" style="display:none;">
+<form method="POST">
+    <input type="hidden" name="id" value="{{ s.id }}">
+
+    <div class="box" style="background:linear-gradient(135deg,#e0f2fe,#f0f9ff); border-right:4px solid #0284c7;">
+        <h3 style="margin-top:0; color:#0369a1;">{{ s.icon }} {{ s.display_name }}</h3>
+        <div style="font-size:13px; color:#64748b;">{{ s.note or '-' }} — تعداد ماشین: {{ s.machines_count }}</div>
+        <label style="margin-top:10px;">
+            <input type="checkbox" name="enabled" value="1" {% if s.enabled %}checked{% endif %} style="width:auto;">
+            تحلیل این نوع فعال باشد
+        </label>
+    </div>
+
+    <div class="box" style="background:#fef3c7; border-right:4px solid #f59e0b;">
+        <h3 style="margin-top:0; color:#b45309;">⏸ توقف‌ها و حرکت</h3>
+        <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(200px,1fr)); gap:12px;">
+            <div>
+                <label>سرعت توقف (km/h)</label>
+                <input type="number" name="stop_speed_threshold" value="{{ s.stop_speed_threshold or 3 }}">
+            </div>
+            <div>
+                <label>حداقل مدت توقف (دقیقه)</label>
+                <input type="number" name="stop_min_duration" value="{{ s.stop_min_duration or 3 }}">
+            </div>
+            <div>
+                <label>آستانه توقف طولانی (دقیقه)</label>
+                <input type="number" name="long_stop_threshold" value="{{ s.long_stop_threshold or 15 }}">
+            </div>
+            <div>
+                <label>آستانه توقف مشکوک (دقیقه)</label>
+                <input type="number" name="suspicious_stop_threshold" value="{{ s.suspicious_stop_threshold or 30 }}">
+            </div>
+        </div>
+    </div>
+
+    <div class="box" style="background:#dcfce7; border-right:4px solid #16a34a;">
+        <h3 style="margin-top:0; color:#15803d;">📍 محدوده کار</h3>
+        <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(200px,1fr)); gap:12px;">
+            <div>
+                <label>شعاع محل کار (متر)</label>
+                <input type="number" name="work_area_radius_meters" value="{{ s.work_area_radius_meters or 100 }}">
+            </div>
+            <div>
+                <label>حداقل مدت حضور (دقیقه)</label>
+                <input type="number" name="work_area_min_duration" value="{{ s.work_area_min_duration or 15 }}">
+            </div>
+            <div>
+                <label>ساعت کار مورد انتظار روزانه</label>
+                <input type="number" step="0.5" name="expected_daily_hours" value="{{ s.expected_daily_hours or 8 }}">
+            </div>
+            <div>
+                <label>هشدار درجا روشن (دقیقه)</label>
+                <input type="number" name="idle_running_alert" value="{{ s.idle_running_alert or 60 }}">
+            </div>
+        </div>
+    </div>
+
+    {% if s.machine_category == 'لودر' or s.machine_category == 'بیل مکانیکی' %}
+    <div class="box" style="background:#e0e7ff; border-right:4px solid #6366f1;">
+        <h3 style="margin-top:0; color:#4338ca;">🚛 ارتباط با کامیون‌ها</h3>
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px;">
+            <div>
+                <label>شعاع نزدیکی کامیون (متر)</label>
+                <input type="number" name="loader_pairing_radius" value="{{ s.loader_pairing_radius or 100 }}">
+                <div style="font-size:11px; color:#94a3b8;">فاصله‌ای که کامیون نزدیک لودر باشد = بارگیری احتمالی</div>
+            </div>
+            <div>
+                <label>حداقل زمان بارگیری (ثانیه)</label>
+                <input type="number" name="loader_min_loading_seconds" value="{{ s.loader_min_loading_seconds or 60 }}">
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
+    {% if s.machine_category in ['بلدوزر', 'گریدر'] %}
+    <div class="box" style="background:#fce7f3; border-right:4px solid #db2777;">
+        <h3 style="margin-top:0; color:#be185d;">🚧 پاس‌های کاری</h3>
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px;">
+            <div>
+                <label>حداقل طول یک پاس (متر)</label>
+                <input type="number" name="dozer_min_pass_length" value="{{ s.dozer_min_pass_length or 30 }}">
+            </div>
+            <div>
+                <label>حداکثر سرعت پاس (km/h)</label>
+                <input type="number" name="dozer_max_pass_speed" value="{{ s.dozer_max_pass_speed or 15 }}">
+                <div style="font-size:11px; color:#94a3b8;">حرکت با این سرعت = پاس کاری</div>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
+    {% if s.machine_category == 'بیل مکانیکی' %}
+    <div class="box" style="background:#f3e8ff; border-right:4px solid #8b5cf6;">
+        <h3 style="margin-top:0; color:#7c3aed;">🏗️ سیکل حفاری</h3>
+        <div>
+            <label>حداقل زمان یک سیکل (ثانیه)</label>
+            <input type="number" name="excavator_min_cycle_seconds" value="{{ s.excavator_min_cycle_seconds or 30 }}">
+            <div style="font-size:11px; color:#94a3b8;">شمارش دقیق نیاز به سنسور بازو دارد</div>
+        </div>
+    </div>
+    {% endif %}
+
+    {% if s.machine_category == 'کامیون' %}
+    <div class="box" style="background:#ccfbf1; border-right:4px solid #0d9488;">
+        <h3 style="margin-top:0; color:#0f766e;">🚛 سرویس کامیون</h3>
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px;">
+            <div>
+                <label>حداقل زمان بارگیری (ثانیه)</label>
+                <input type="number" name="truck_min_loading_seconds" value="{{ s.truck_min_loading_seconds or 60 }}">
+            </div>
+            <div>
+                <label>حداقل زمان تخلیه (ثانیه)</label>
+                <input type="number" name="truck_min_dumping_seconds" value="{{ s.truck_min_dumping_seconds or 60 }}">
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
+    <div class="box">
+        <label>یادداشت</label>
+        <textarea name="note" rows="2">{{ s.note or '' }}</textarea>
+    </div>
+
+    <div class="box" style="text-align:center;">
+        <button type="submit" class="btn btn-green"><i class="fa-solid fa-save"></i> ذخیره {{ s.display_name }}</button>
+    </div>
+</form>
+</div>
+{% endfor %}
+
+<script>
+function showTab(id) {
+    document.querySelectorAll(".tab-content").forEach(function(t) { t.style.display = "none"; });
+    document.querySelectorAll(".tab-btn").forEach(function(b) {
+        b.style.background = "#f1f5f9";
+        b.style.color = "#0f172a";
+    });
+    document.getElementById("tab-" + id).style.display = "block";
+    var btn = document.getElementById("tab-btn-" + id);
+    btn.style.background = "linear-gradient(135deg,#667eea,#764ba2)";
+    btn.style.color = "white";
+}
+
+// نمایش اولین تب
+window.addEventListener("DOMContentLoaded", function() {
+    var first = document.querySelector(".tab-btn");
+    if (first) first.click();
+});
+</script>
+
+{% endblock %}

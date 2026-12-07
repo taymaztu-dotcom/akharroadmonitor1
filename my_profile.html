@@ -1,0 +1,79 @@
+{% extends "base.html" %}
+{% block title %}پروفایل من{% endblock %}
+{% block content %}
+
+<div class="box">
+    <h2 style="margin-top:0;"><i class="fa-solid fa-user-circle" style="color:#834d9b;"></i> پروفایل من</h2>
+    <p style="color:#7f8c8d;">اطلاعات و ترجیحات شما</p>
+</div>
+
+{% if message %}
+<div class="box" style="background:#dcfce7; color:#15803d;"><i class="fa-solid fa-check-circle"></i> {{ message }}</div>
+{% endif %}
+{% if error %}
+<div class="box" style="background:#fee2e2; color:#b91c1c;"><i class="fa-solid fa-triangle-exclamation"></i> {{ error }}</div>
+{% endif %}
+
+<form method="POST">
+<div class="box" style="background:linear-gradient(135deg,#e0f2fe,#f0f9ff); border-right:4px solid #0284c7;">
+    <h3 style="margin-top:0; color:#0369a1;">👤 اطلاعات شما</h3>
+    <div style="display:grid; grid-template-columns:1fr 1fr; gap:15px;">
+        <div>
+            <label>نام کامل</label>
+            <input type="text" value="{{ user.full_name }}" disabled>
+        </div>
+        <div>
+            <label>نقش شما</label>
+            <input type="text" value="{{ user.role_name or 'بدون نقش' }}" disabled>
+        </div>
+        <div>
+            <label>نام کاربری</label>
+            <input type="text" value="{{ user.username }}" disabled style="direction:ltr;">
+        </div>
+        <div>
+            <label>شماره تلفن</label>
+            <input type="text" name="phone" value="{{ user.phone or '' }}" style="direction:ltr;">
+        </div>
+        <div>
+            <label>Telegram Chat ID شخصی</label>
+            <input type="text" name="telegram_chat_id" value="{{ user.telegram_chat_id or '' }}" style="direction:ltr;">
+            <div style="font-size:11px; color:#94a3b8; margin-top:4px;">
+                برای دریافت اعلانات — از @userinfobot بگیرید
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="box" style="background:linear-gradient(135deg,#fef3c7,#fffbeb); border-right:4px solid #d97706;">
+    <h3 style="margin-top:0; color:#b45309;">🔐 تغییر رمز عبور</h3>
+    <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:15px;">
+        <div><label>رمز فعلی</label><input type="password" name="old_password"></div>
+        <div><label>رمز جدید</label><input type="password" name="new_password"></div>
+        <div><label>تکرار رمز جدید</label><input type="password" name="confirm_password"></div>
+    </div>
+</div>
+
+<div class="box" style="text-align:center;">
+    <button type="submit" class="btn btn-green"><i class="fa-solid fa-save"></i> ذخیره</button>
+</div>
+</form>
+
+<div class="box" style="background:linear-gradient(135deg,#f0fdf4,#dcfce7); border-right:4px solid #16a34a;">
+    <h3 style="margin-top:0; color:#15803d;"><i class="fa-solid fa-key"></i> مجوزهای شما ({{ my_perms|length }} مورد)</h3>
+    <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(280px, 1fr)); gap:12px; margin-top:12px;">
+        {% for category, perms in permissions.items() %}
+        <div style="background:white; padding:12px; border-radius:8px;">
+            <b style="font-size:13px; color:#4c1d95;">{{ category }}</b>
+            <ul style="margin:8px 0 0 0; padding-right:20px; font-size:12px; color:#475569;">
+                {% for key, label in perms %}
+                    {% if key in my_perms %}
+                    <li style="color:#15803d;">✓ {{ label }}</li>
+                    {% endif %}
+                {% endfor %}
+            </ul>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+
+{% endblock %}

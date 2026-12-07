@@ -1,0 +1,104 @@
+{% extends "base.html" %}
+{% block title %}دستگاه حضور و غیاب{% endblock %}
+{% block content %}
+
+<div class="box">
+    <h2 style="margin-top:0;"><i class="fa-solid fa-plug" style="color:#eb3349;"></i> دستگاه حضور و غیاب (ZK)</h2>
+    <p style="color:#7f8c8d;">تنظیم و همگام‌سازی با دستگاه فراتکنو MB20VL</p>
+</div>
+
+{% if message %}
+<div class="box" style="background:#dcfce7; color:#15803d; border:1px solid #16a34a;">
+    <i class="fa-solid fa-check-circle"></i> {{ message }}
+</div>
+{% endif %}
+{% if error %}
+<div class="box" style="background:#fee2e2; color:#b91c1c; border:1px solid #dc2626;">
+    <i class="fa-solid fa-triangle-exclamation"></i> {{ error }}
+</div>
+{% endif %}
+
+<div class="box" style="background:linear-gradient(135deg,#e0f2fe,#f0f9ff); border-right:4px solid #0284c7;">
+    <h3 style="margin-top:0; color:#0369a1;"><i class="fa-solid fa-gear"></i> تنظیمات اتصال</h3>
+    <form method="POST">
+        <input type="hidden" name="action" value="save">
+        <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:15px;">
+            <div>
+                <label>IP دستگاه</label>
+                <input type="text" name="zk_ip" value="{{ zk_ip }}" placeholder="192.168.1.201" style="direction:ltr;">
+            </div>
+            <div>
+                <label>پورت</label>
+                <input type="number" name="zk_port" value="{{ zk_port }}" style="direction:ltr;">
+            </div>
+            <div>
+                <label>رمز ارتباطی</label>
+                <input type="text" name="zk_password" value="{{ zk_password }}" placeholder="0" style="direction:ltr;">
+            </div>
+        </div>
+        <div style="margin-top:12px;">
+            <button type="submit" class="btn btn-green"><i class="fa-solid fa-save"></i> ذخیره</button>
+        </div>
+    </form>
+</div>
+
+<div class="box">
+    <h3 style="margin-top:0;"><i class="fa-solid fa-vial"></i> عملیات‌ها</h3>
+    <div style="display:flex; gap:10px; flex-wrap:wrap;">
+        <form method="POST" style="display:inline;">
+            <input type="hidden" name="action" value="test">
+            <button type="submit" class="btn btn-blue"><i class="fa-solid fa-satellite-dish"></i> تست اتصال</button>
+        </form>
+        <form method="POST" style="display:inline;">
+            <input type="hidden" name="action" value="sync">
+            <button type="submit" class="btn btn-purple"><i class="fa-solid fa-refresh"></i> همگام‌سازی ترددها</button>
+        </form>
+    </div>
+</div>
+
+<div class="box">
+    <h3 style="margin-top:0;"><i class="fa-solid fa-list"></i> آخرین ترددهای دریافتی از دستگاه ({{ logs|length }})</h3>
+    {% if logs %}
+    <div style="overflow-x:auto; max-height:500px;">
+    <table style="width:100%; border-collapse:collapse; font-size:13px;">
+        <tr style="background:#2c3e50; color:white; position:sticky; top:0;">
+            <th style="padding:10px;">پرسنل</th>
+            <th style="padding:10px;">شناسه دستگاه</th>
+            <th style="padding:10px;">زمان تردد</th>
+            <th style="padding:10px;">نوع</th>
+            <th style="padding:10px;">وضعیت</th>
+        </tr>
+        {% for log in logs %}
+        <tr style="background:{% if loop.index % 2 == 0 %}#f8fafc{% else %}white{% endif %};">
+            <td style="padding:8px;"><b>{{ log.full_name or '-' }}</b></td>
+            <td style="padding:8px; text-align:center; font-family:monospace; color:#4338ca;">{{ log.device_user_id }}</td>
+            <td style="padding:8px; direction:ltr; font-family:monospace;">{{ log.punch_time|jalali_datetime }}</td>
+            <td style="padding:8px; text-align:center; font-size:11px; color:#64748b;">{{ log.punch_type or '-' }}</td>
+            <td style="padding:8px; text-align:center; font-size:11px; color:#64748b;">{{ log.status or '-' }}</td>
+        </tr>
+        {% endfor %}
+    </table>
+    </div>
+    {% else %}
+    <div style="text-align:center; padding:30px; color:#94a3b8;">
+        <div style="font-size:36px;"><i class="fa-solid fa-inbox"></i></div>
+        <div style="margin-top:10px;">هنوز داده‌ای از دستگاه دریافت نشده</div>
+        <div style="font-size:12px; margin-top:5px;">ابتدا تنظیمات را ذخیره کنید و «همگام‌سازی» بزنید</div>
+    </div>
+    {% endif %}
+</div>
+
+<div class="box" style="background:#fffbeb; border:1px solid #fbbf24;">
+    <h4 style="margin-top:0; color:#92400e;"><i class="fa-solid fa-info-circle"></i> راهنما</h4>
+    <div style="font-size:13px; color:#78350f; line-height:1.9;">
+        <b>مدل دستگاه:</b> فراتکنو MB20VL (پروتکل ZK)<br>
+        <b>ارتباط:</b> TCP/IP روی شبکه محلی<br>
+        <b>پورت پیش‌فرض:</b> 4370<br><br>
+        📌 قبل از همگام‌سازی، مطمئن شوید:<br>
+        ۱. دستگاه روشن است<br>
+        ۲. کامپیوتر شما در شبکه دستگاه است<br>
+        ۳. IP دستگاه صحیح است (تست اتصال بزنید)
+    </div>
+</div>
+
+{% endblock %}

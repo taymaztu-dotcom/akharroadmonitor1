@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+{% block title %}تردد پرسنل{% endblock %}
+{% block content %}
+
+<div class="box">
+    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap;">
+        <div>
+            <h2 style="margin:0;"><i class="fa-solid fa-fingerprint" style="color:#fc4a1a;"></i> تردد پرسنل</h2>
+            <p style="color:#7f8c8d; margin:5px 0;">مجموع {{ attendance|length }} تردد ثبت شده</p>
+        </div>
+        <div>
+            <a href="/add_personnel_attendance_form" class="btn btn-green"><i class="fa-solid fa-plus"></i> ثبت تردد</a>
+            <a href="/attendance_device" class="btn btn-blue"><i class="fa-solid fa-plug"></i> همگام‌سازی ZK</a>
+        </div>
+    </div>
+</div>
+
+<div class="box">
+    {% if attendance %}
+    <div style="overflow-x:auto;">
+    <table style="width:100%; border-collapse:collapse;">
+        <tr style="background:#2c3e50; color:white;">
+            <th style="padding:10px;">پرسنل</th>
+            <th style="padding:10px;">سمت</th>
+            <th style="padding:10px;">تاریخ</th>
+            <th style="padding:10px;">ورود</th>
+            <th style="padding:10px;">خروج</th>
+            <th style="padding:10px;">مدت حضور</th>
+            <th style="padding:10px;">کارکرد خالص</th>
+            <th style="padding:10px;">وضعیت</th>
+        </tr>
+        {% for a in attendance %}
+        <tr style="background:{% if loop.index % 2 == 0 %}#f8fafc{% else %}white{% endif %};">
+            <td style="padding:8px;">
+                <b>{{ a.full_name or a.personnel_code }}</b>
+                {% if a.full_name %}
+                <div style="font-size:11px; color:#94a3b8;">{{ a.personnel_code }}</div>
+                {% endif %}
+            </td>
+            <td style="padding:8px; font-size:12px;">{{ a.job_title or '-' }}</td>
+            <td style="padding:8px; direction:ltr; font-family:monospace;">{{ a.work_date|jalali }}</td>
+            <td style="padding:8px; text-align:center; color:#15803d; font-weight:bold;">{{ a.start_time or '-' }}</td>
+            <td style="padding:8px; text-align:center; color:#b91c1c; font-weight:bold;">{{ a.end_time or '-' }}</td>
+            <td style="padding:8px; text-align:center; font-size:12px;">{{ a.raw_duration or '-' }}</td>
+            <td style="padding:8px; text-align:center; font-size:12px; font-weight:bold;">{{ a.net_duration or '-' }}</td>
+            <td style="padding:8px;">
+                {% if a.status == 'اضافه کاری' %}
+                <span style="background:#dcfce7; color:#15803d; padding:3px 8px; border-radius:8px; font-size:11px;">➕ {{ a.status }}</span>
+                {% elif a.status == 'کسر کار' %}
+                <span style="background:#fee2e2; color:#b91c1c; padding:3px 8px; border-radius:8px; font-size:11px;">➖ {{ a.status }}</span>
+                {% elif a.status == 'مطابق برنامه' %}
+                <span style="background:#dbeafe; color:#2563eb; padding:3px 8px; border-radius:8px; font-size:11px;">✓ {{ a.status }}</span>
+                {% else %}
+                <span style="background:#f1f5f9; color:#64748b; padding:3px 8px; border-radius:8px; font-size:11px;">{{ a.status }}</span>
+                {% endif %}
+            </td>
+        </tr>
+        {% endfor %}
+    </table>
+    </div>
+    {% else %}
+    <div style="text-align:center; padding:40px; color:#94a3b8;">
+        <div style="font-size:48px;"><i class="fa-solid fa-fingerprint"></i></div>
+        <div style="margin-top:10px; font-size:16px;">هنوز ترددی ثبت نشده است</div>
+        <div style="margin-top:15px;">
+            <a href="/add_personnel_attendance_form" class="btn btn-green"><i class="fa-solid fa-plus"></i> ثبت دستی</a>
+            <a href="/attendance_device" class="btn btn-blue"><i class="fa-solid fa-plug"></i> همگام‌سازی از دستگاه</a>
+        </div>
+    </div>
+    {% endif %}
+</div>
+
+{% endblock %}

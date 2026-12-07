@@ -1,0 +1,116 @@
+{% extends "base.html" %}
+{% block title %}ویرایش {{ user.full_name }}{% endblock %}
+{% block content %}
+
+<div class="box">
+    <h2 style="margin-top:0;"><i class="fa-solid fa-user-pen"></i> ویرایش کاربر: {{ user.full_name }}</h2>
+</div>
+
+<form method="POST">
+
+<div class="box" style="background:linear-gradient(135deg,#e0f2fe,#f0f9ff); border-right:4px solid #0284c7;">
+    <h3 style="margin-top:0; color:#0369a1;">👤 اطلاعات پایه</h3>
+    <div style="display:grid; grid-template-columns:1fr 1fr; gap:15px;">
+        <div>
+            <label>نام کامل</label>
+            <input type="text" name="full_name" value="{{ user.full_name }}" required>
+        </div>
+        <div>
+            <label>نقش</label>
+            <select name="role_id">
+                <option value="">— بدون نقش —</option>
+                {% for r in roles %}
+                <option value="{{ r.id }}" {% if user.role_id == r.id %}selected{% endif %}>{{ r.role_name }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div>
+            <label>شماره تلفن</label>
+            <input type="text" name="phone" value="{{ user.phone or '' }}" style="direction:ltr;">
+        </div>
+        <div>
+            <label>Telegram Chat ID</label>
+            <input type="text" name="telegram_chat_id" value="{{ user.telegram_chat_id or '' }}" style="direction:ltr;">
+        </div>
+    </div>
+
+    <div style="margin-top:15px;">
+        <label>
+            <input type="checkbox" name="is_active" value="1" {% if user.is_active %}checked{% endif %} style="width:auto;">
+            کاربر فعال است
+        </label>
+    </div>
+</div>
+
+<div class="box" style="background:linear-gradient(135deg,#dcfce7,#f0fdf4); border-right:4px solid #16a34a;">
+    <h3 style="margin-top:0; color:#15803d;">🔐 دسترسی به سیستم</h3>
+    <label>
+        <input type="checkbox" name="can_login" value="1" {% if user.can_login %}checked{% endif %} style="width:auto;">
+        این کاربر می‌تواند وارد پنل شود
+    </label>
+
+    <div style="margin-top:10px;">
+        <div style="font-size:12px; color:#64748b;">نام کاربری: <b style="direction:ltr;">{{ user.username }}</b></div>
+    </div>
+
+    <label style="margin-top:15px;">تغییر رمز (خالی = رمز فعلی حفظ شود)</label>
+    <input type="password" name="new_password" placeholder="رمز جدید (حداقل ۱۲ کاراکتر)">
+</div>
+
+<div class="box" style="background:linear-gradient(135deg,#fef3c7,#fffbeb); border-right:4px solid #d97706;">
+    <h3 style="margin-top:0; color:#b45309;">📧 گیرنده گزارش/هشدار</h3>
+    <label>
+        <input type="checkbox" name="is_recipient" value="1" {% if user.is_recipient %}checked{% endif %} style="width:auto;">
+        این شخص گزارش و هشدار دریافت کند
+    </label>
+
+    <div style="margin-top:12px;">
+        <b>نوع اعلان‌ها:</b>
+        <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(200px, 1fr)); gap:8px; margin-top:8px;">
+            <label style="background:white; padding:8px; border-radius:6px;">
+                <input type="checkbox" name="receive_urgent_alert" value="1" {% if user.receive_urgent_alert %}checked{% endif %} style="width:auto;">
+                ⚠️ هشدار فوری
+            </label>
+            <label style="background:white; padding:8px; border-radius:6px;">
+                <input type="checkbox" name="receive_daily_summary" value="1" {% if user.receive_daily_summary %}checked{% endif %} style="width:auto;">
+                📊 گزارش روزانه
+            </label>
+            <label style="background:white; padding:8px; border-radius:6px;">
+                <input type="checkbox" name="receive_weekly_summary" value="1" {% if user.receive_weekly_summary %}checked{% endif %} style="width:auto;">
+                📈 گزارش هفتگی
+            </label>
+            <label style="background:white; padding:8px; border-radius:6px;">
+                <input type="checkbox" name="receive_monthly_summary" value="1" {% if user.receive_monthly_summary %}checked{% endif %} style="width:auto;">
+                📆 گزارش ماهانه
+            </label>
+        </div>
+    </div>
+
+    <div style="margin-top:15px;">
+        <b>کانال‌های ارسال:</b>
+        {% set ch = (user.alert_channels or 'panel').split(',') %}
+        <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(150px, 1fr)); gap:8px; margin-top:8px;">
+            <label style="background:white; padding:8px; border-radius:6px;">
+                <input type="checkbox" name="alert_channels" value="telegram" {% if 'telegram' in ch %}checked{% endif %} style="width:auto;">
+                📱 تلگرام
+            </label>
+            <label style="background:white; padding:8px; border-radius:6px;">
+                <input type="checkbox" name="alert_channels" value="sms" {% if 'sms' in ch %}checked{% endif %} style="width:auto;">
+                💬 پیامک
+            </label>
+            <label style="background:white; padding:8px; border-radius:6px;">
+                <input type="checkbox" name="alert_channels" value="panel" {% if 'panel' in ch %}checked{% endif %} style="width:auto;">
+                🔔 پنل داخلی
+            </label>
+        </div>
+    </div>
+</div>
+
+<div class="box" style="text-align:center;">
+    <button type="submit" class="btn btn-green"><i class="fa-solid fa-save"></i> ذخیره تغییرات</button>
+    <a href="/users_advanced" class="btn btn-gray"><i class="fa-solid fa-arrow-right"></i> بازگشت</a>
+</div>
+
+</form>
+
+{% endblock %}

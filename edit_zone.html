@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block title %}ویرایش محدوده{% endblock %}
+{% block content %}
+
+<div class="box">
+    <h2 style="margin-top:0;"><i class="fa-solid fa-pen"></i> ویرایش محدوده — {{ zone.zone_name }}</h2>
+
+    <form method="POST">
+        <div style="background:linear-gradient(135deg,#e0f2fe,#f0f9ff); border-right:4px solid #0284c7; padding:18px; border-radius:10px; margin:20px 0;">
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:15px;">
+                <div><label>نام محدوده</label><input type="text" name="zone_name" value="{{ zone.zone_name }}" required></div>
+                <div>
+                    <label>نوع</label>
+                    <select name="zone_type">
+                        {% for t in zone_types %}
+                        <option value="{{ t }}" {% if zone.zone_type == t %}selected{% endif %}>{{ t }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div><label>عرض جغرافیایی</label><input type="text" name="center_lat" value="{{ zone.center_lat }}" required></div>
+                <div><label>طول جغرافیایی</label><input type="text" name="center_lng" value="{{ zone.center_lng }}" required></div>
+                <div><label>شعاع (متر)</label><input type="number" name="radius_meters" value="{{ zone.radius_meters }}"></div>
+                <div><label>رنگ</label><input type="color" name="color" value="{{ zone.color or '#3498db' }}"></div>
+            </div>
+            <label>توضیحات</label>
+            <textarea name="description" rows="2">{{ zone.description or '' }}</textarea>
+            <label style="margin-top:10px;">
+                <input type="checkbox" name="is_active" value="1" {% if zone.is_active %}checked{% endif %} style="width:auto;">
+                فعال است
+            </label>
+        </div>
+
+        <div style="margin-top:25px; display:flex; gap:10px;">
+            <button type="submit" class="btn btn-green"><i class="fa-solid fa-save"></i> ذخیره تغییرات</button>
+            <a href="/zones" class="btn btn-gray"><i class="fa-solid fa-arrow-right"></i> بازگشت</a>
+        </div>
+    </form>
+</div>
+
+{% endblock %}

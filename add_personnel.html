@@ -1,0 +1,100 @@
+{% extends "base.html" %}
+{% block title %}افزودن پرسنل{% endblock %}
+{% block content %}
+
+<div class="box">
+    <h2 style="color:#2c3e50; margin-top:0;">➕ افزودن پرسنل جدید</h2>
+
+    <form method="POST" action="/add_personnel">
+
+        <!-- اطلاعات فردی -->
+        <div style="background:linear-gradient(135deg,#e0f2fe,#f0f9ff); border-right:4px solid #0284c7; padding:18px; border-radius:10px; margin:20px 0;">
+            <h3 style="margin-top:0; color:#0369a1;">👤 اطلاعات فردی</h3>
+            
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:15px;">
+                <div>
+                    <label>کد پرسنلی</label>
+                    <input type="text" name="personnel_code" required placeholder="PGSH_PER_XX">
+                </div>
+                <div>
+                    <label>نام و نام خانوادگی</label>
+                    <input type="text" name="full_name" required>
+                </div>
+                <div>
+                    <label>سمت</label>
+                    <select name="job_title">
+                        {% set jobs = ['راننده کامیون','اپراتور لودر','اپراتور بلدوزر','اپراتور بیل مکانیکی','مکانیک','سرویس کار','جوشکار','نگهبان','انباردار','سرپرست کارگاه','مباشر','کارگر','اداری','سایر'] %}
+                        {% for job in jobs %}
+                        <option value="{{ job }}">{{ job }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div>
+                    <label>کد ملی</label>
+                    <input type="text" name="national_code">
+                </div>
+                <div>
+                    <label>شماره تماس</label>
+                    <input type="text" name="phone_number">
+                </div>
+                <div>
+                    <label>تاریخ شروع به کار</label>
+                    <input type="text" name="start_date" placeholder="1405/06/01">
+                </div>
+            </div>
+        </div>
+
+        <!-- اتصال به ماشین و دستگاه -->
+        <div style="background:linear-gradient(135deg,#dcfce7,#f0fdf4); border-right:4px solid #16a34a; padding:18px; border-radius:10px; margin:20px 0;">
+            <h3 style="margin-top:0; color:#15803d;">🔗 اتصال به سیستم</h3>
+            
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:15px;">
+                <div>
+                    <label>دارای ماشین است؟</label>
+                    <select name="has_machine">
+                        <option value="ندارد">ندارد</option>
+                        <option value="دارد">دارد</option>
+                    </select>
+                </div>
+                <div>
+                    <label>کد ماشین مربوطه</label>
+                    <input type="text" name="machine_code">
+                </div>
+                <div>
+                    <label>شناسه در دستگاه حضور و غیاب</label>
+                    <input type="text" name="device_user_id">
+                </div>
+                <div>
+                    <label>وضعیت</label>
+                    <select name="status">
+                        <option value="فعال">فعال</option>
+                        <option value="غیرفعال">غیرفعال</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+
+        <!-- الگوی کاری اختصاصی -->
+        <div style="background:linear-gradient(135deg,#fef3c7,#fffbeb); border-right:4px solid #d97706; padding:18px; border-radius:10px; margin:20px 0;">
+            <h3 style="margin-top:0; color:#b45309;">📋 الگوی کاری اختصاصی</h3>
+            <p style="font-size:12px; color:#78716c; margin-top:0;">اگر خالی بماند، از الگوی پیش‌فرض پروژه استفاده می‌شود.</p>
+            
+            <label>الگوی کاری</label>
+            <select name="work_pattern_id">
+                <option value="">— الگوی پیش‌فرض پروژه —</option>
+                {% for p in patterns %}
+                <option value="{{ p.id }}">
+                    {{ p.pattern_name }} ({{ p.pattern_type }} - {{ p.work_start }} تا {{ p.work_end }})
+                </option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <div style="margin-top:25px; display:flex; gap:10px; flex-wrap:wrap;">
+            <button type="submit" class="btn btn-green">💾 ذخیره پرسنل</button>
+            <a href="/personnel" class="btn btn-gray">↩️ بازگشت به لیست</a>
+        </div>
+    </form>
+</div>
+
+{% endblock %}

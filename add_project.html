@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% block title %}افزودن پروژه{% endblock %}
+{% block content %}
+
+<div class="box">
+    <h2 style="margin-top:0;"><i class="fa-solid fa-folder-plus" style="color:#16a34a;"></i> افزودن پروژه جدید</h2>
+</div>
+
+<div class="box formbox">
+    <form method="POST">
+
+        <div style="background:linear-gradient(135deg,#e0f2fe,#f0f9ff); border-right:4px solid #0284c7; padding:18px; border-radius:10px; margin-bottom:20px;">
+            <h3 style="margin-top:0; color:#0369a1;"><i class="fa-solid fa-info-circle"></i> اطلاعات پروژه</h3>
+
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:15px;">
+                <div>
+                    <label>نام پروژه *</label>
+                    <input type="text" name="name" required placeholder="مثال: پروژه راهسازی شمالغرب">
+                </div>
+                <div>
+                    <label>محل اجرا</label>
+                    <input type="text" name="location" placeholder="مثال: زنجان — کیلومتر ۱۵ جاده...">
+                </div>
+                <div>
+                    <label>تاریخ شروع</label>
+                    <input type="text" name="start_date" placeholder="1405/03/01" style="direction:ltr;">
+                </div>
+                <div>
+                    <label>وضعیت</label>
+                    <select name="status">
+                        <option value="فعال">فعال</option>
+                        <option value="غیرفعال">غیرفعال</option>
+                        <option value="پایان یافته">پایان یافته</option>
+                    </select>
+                </div>
+            </div>
+
+            <label>توضیحات</label>
+            <textarea name="description" rows="3" placeholder="توضیحات کلی درباره پروژه، کارفرما، حجم کار و..."></textarea>
+        </div>
+
+        <div style="text-align:center;">
+            <button type="submit" class="btn btn-green"><i class="fa-solid fa-save"></i> ذخیره پروژه</button>
+            <a href="/projects" class="btn btn-gray"><i class="fa-solid fa-arrow-right"></i> بازگشت</a>
+        </div>
+    </form>
+</div>
+
+{% endblock %}

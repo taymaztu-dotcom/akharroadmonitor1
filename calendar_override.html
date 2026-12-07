@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}تغییر وضعیت روز{% endblock %}
+{% block content %}
+<div class="box formbox">
+    <h2>تغییر وضعیت روز {{ date }}</h2>
+    
+    <form method="POST">
+        <label>وضعیت جدید</label>
+        <select name="new_type" required>
+            {% for t in day_types %}
+            <option value="{{ t }}">{{ t }}</option>
+            {% endfor %}
+        </select>
+        
+        <label>دلیل تغییر (اختیاری)</label>
+        <textarea name="reason" rows="3"></textarea>
+        
+        <br><br>
+        <button type="submit" class="btn btn-green">ذخیره تغییر</button>
+        <a href="/calendar" class="btn btn-gray">انصراف</a>
+    </form>
+</div>
+{% endblock %}

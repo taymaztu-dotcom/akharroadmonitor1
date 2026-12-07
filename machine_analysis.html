@@ -1,0 +1,201 @@
+{% extends "base.html" %}
+{% block title %}تحلیل — {{ machine.name }}{% endblock %}
+{% block content %}
+
+<div class="box">
+    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap;">
+        <div>
+            <h2 style="margin:0;"><i class="fa-solid fa-microscope" style="color:#c471f5;"></i> تحلیل — {{ machine.name }}</h2>
+            <p style="color:#7f8c8d; margin:5px 0;">{{ machine.code }} | {{ machine.operational_type }} | تاریخ: {{ date_jalali }}</p>
+        </div>
+        <div>
+            <form method="POST" action="/analysis/run" style="display:inline-flex; gap:8px;">
+                <input type="hidden" name="machine_id" value="{{ machine.id }}">
+                <input type="text" name="date_jalali" value="{{ date_jalali }}" style="width:120px;">
+                <button type="submit" class="btn btn-blue"><i class="fa-solid fa-rotate"></i> اجرای مجدد</button>
+            </form>
+            <a href="/machine_route/{{ machine.id }}?date={{ date_jalali }}" class="btn btn-green"><i class="fa-solid fa-route"></i> نمایش مسیر</a>
+        </div>
+    </div>
+</div>
+
+<!-- خلاصه روزانه -->
+{% if summary %}
+<div class="box">
+    <h3 style="margin-top:0;"><i class="fa-solid fa-chart-pie"></i> خلاصه روز</h3>
+    <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(150px, 1fr)); gap:10px;">
+        <div style="background:#e0f2fe; padding:12px; border-radius:8px; text-align:center;">
+            <div style="font-size:11px; color:#0369a1;">تعداد نقاط GPS</div>
+            <div style="font-size:22px; font-weight:bold;">{{ summary.total_points }}</div>
+        </div>
+        <div style="background:#dcfce7; padding:12px; border-radius:8px; text-align:center;">
+            <div style="font-size:11px; color:#15803d;">مسافت طی شده</div>
+            <div style="font-size:22px; font-weight:bold;">{{ summary.distance_km }} km</div>
+        </div>
+        <div style="background:#fef3c7; padding:12px; border-radius:8px; text-align:center;">
+            <div style="font-size:11px; color:#b45309;">حداکثر سرعت</div>
+            <div style="font-size:22px; font-weight:bold;">{{ summary.max_speed }} km/h</div>
+        </div>
+        <div style="background:#fce7f3; padding:12px; border-radius:8px; text-align:center;">
+            <div style="font-size:11px; color:#be185d;">میانگین سرعت حرکت</div>
+            <div style="font-size:22px; font-weight:bold;">{{ summary.avg_moving_speed }} km/h</div>
+        </div>
+        <div style="background:#dbeafe; padding:12px; border-radius:8px; text-align:center;">
+            <div style="font-size:11px; color:#2563eb;">زمان حرکت</div>
+            <div style="font-size:22px; font-weight:bold;">{{ summary.moving_minutes // 60 }}:{{ '%02d'|format(summary.moving_minutes % 60) }}</div>
+        </div>
+        <div style="background:#fed7aa; padding:12px; border-radius:8px; text-align:center;">
+            <div style="font-size:11px; color:#c2410c;">درجا روشن</div>
+            <div style="font-size:22px; font-weight:bold;">{{ summary.idle_running_minutes // 60 }}:{{ '%02d'|format(summary.idle_running_minutes % 60) }}</div>
+        </div>
+        <div style="background:#f3e8ff; padding:12px; border-radius:8px; text-align:center;">
+            <div style="font-size:11px; color:#7c3aed;">خاموش</div>
+            <div style="font-size:22px; font-weight:bold;">{{ summary.engine_off_minutes // 60 }}:{{ '%02d'|format(summary.engine_off_minutes % 60) }}</div>
+        </div>
+        <div style="background:#ccfbf1; padding:12px; border-radius:8px; text-align:center;">
+            <div style="font-size:11px; color:#0f766e;">سرویس</div>
+            <div style="font-size:22px; font-weight:bold;">{{ summary.services_count }}</div>
+        </div>
+    </div>
+
+    <div style="margin-top:15px; display:grid; grid-template-columns:1fr 1fr; gap:15px;">
+        <div style="background:#f8fafc; padding:12px; border-radius:8px;">
+            <div style="font-size:12px; color:#64748b;">🚪 ورود/خروج کارگاه</div>
+            <div style="margin-top:5px;">
+                <b>خروج:</b> {{ summary.gate_exit_time or '—' }}<br>
+                <b>ورود:</b> {{ summary.gate_enter_time or '—' }}
+            </div>
+        </div>
+        <div style="background:#f8fafc; padding:12px; border-radius:8px;">
+            <div style="font-size:12px; color:#64748b;">📊 کیفیت داده</div>
+            <div style="margin-top:5px; font-size:18px; font-weight:bold; color:{% if summary.data_quality == 'خوب' %}#15803d{% elif summary.data_quality == 'متوسط' %}#b45309{% else %}#b91c1c{% endif %};">
+                {{ summary.data_quality }}
+            </div>
+        </div>
+    </div>
+</div>
+{% else %}
+<div class="box" style="text-align:center; padding:30px; color:#94a3b8;">
+    <i class="fa-solid fa-triangle-exclamation" style="font-size:36px;"></i>
+    <div style="margin-top:10px;">خلاصه‌ای در دسترس نیست. لطفاً اجرای تحلیل را انجام دهید.</div>
+</div>
+{% endif %}
+
+<!-- توقف‌ها -->
+<div class="box">
+    <h3 style="margin-top:0;"><i class="fa-solid fa-pause"></i> توقف‌ها ({{ stops|length }})</h3>
+    {% if stops %}
+    <table style="width:100%; border-collapse:collapse;">
+        <tr style="background:#2c3e50; color:white;">
+            <th style="padding:8px;">#</th>
+            <th style="padding:8px;">شروع</th>
+            <th style="padding:8px;">پایان</th>
+            <th style="padding:8px;">مدت (دقیقه)</th>
+            <th style="padding:8px;">محل (Zone)</th>
+            <th style="padding:8px;">دسته</th>
+            <th style="padding:8px;">اطمینان</th>
+            <th style="padding:8px;">مختصات</th>
+        </tr>
+        {% for s in stops %}
+        <tr style="background:{% if loop.index % 2 == 0 %}#f8fafc{% else %}white{% endif %};">
+            <td style="padding:6px; text-align:center;">{{ loop.index }}</td>
+            <td style="padding:6px;">{{ s.start_time[11:16] }}</td>
+            <td style="padding:6px;">{{ s.end_time[11:16] if s.end_time else '-' }}</td>
+            <td style="padding:6px; text-align:center; font-weight:bold;">{{ s.duration_minutes }}</td>
+            <td style="padding:6px;">
+                {% if s.zone_name %}
+                <span style="background:#e0e7ff; color:#4338ca; padding:2px 6px; border-radius:6px; font-size:11px;">{{ s.zone_name }}</span>
+                {% else %}—{% endif %}
+            </td>
+            <td style="padding:6px;">
+                {% set cat = s.stop_category or '' %}
+                {% if 'مشکوک' in cat %}
+                <span style="background:#fee2e2; color:#b91c1c; padding:2px 8px; border-radius:6px; font-size:11px;">{{ cat }}</span>
+                {% elif 'طولانی' in cat %}
+                <span style="background:#fed7aa; color:#c2410c; padding:2px 8px; border-radius:6px; font-size:11px;">{{ cat }}</span>
+                {% elif 'کارگاه' in cat or 'پارک' in cat %}
+                <span style="background:#dbeafe; color:#2563eb; padding:2px 8px; border-radius:6px; font-size:11px;">{{ cat }}</span>
+                {% else %}
+                <span style="background:#dcfce7; color:#15803d; padding:2px 8px; border-radius:6px; font-size:11px;">{{ cat }}</span>
+                {% endif %}
+            </td>
+            <td style="padding:6px; font-size:11px;">{{ s.trust_level }}</td>
+            <td style="padding:6px; font-family:monospace; font-size:11px; direction:ltr;">
+                {% if s.lat %}{{ "%.4f"|format(s.lat) }}, {{ "%.4f"|format(s.lng) }}{% endif %}
+            </td>
+        </tr>
+        {% endfor %}
+    </table>
+    {% else %}
+    <div style="color:#94a3b8; padding:20px; text-align:center;">توقفی ثبت نشده</div>
+    {% endif %}
+</div>
+
+<!-- سرویس‌ها -->
+{% if services %}
+<div class="box">
+    <h3 style="margin-top:0;"><i class="fa-solid fa-truck-arrow-right" style="color:#f97316;"></i> سرویس‌های کامیون ({{ services|length }})</h3>
+    <table style="width:100%; border-collapse:collapse;">
+        <tr style="background:#2c3e50; color:white;">
+            <th style="padding:8px;">#</th>
+            <th style="padding:8px;">بارگیری</th>
+            <th style="padding:8px;">تخلیه</th>
+            <th style="padding:8px;">شروع</th>
+            <th style="padding:8px;">پایان</th>
+            <th style="padding:8px;">مدت بارگیری</th>
+            <th style="padding:8px;">مسیر رفت</th>
+            <th style="padding:8px;">مدت تخلیه</th>
+            <th style="padding:8px;">کل سیکل</th>
+        </tr>
+        {% for s in services %}
+        <tr style="background:{% if loop.index % 2 == 0 %}#f8fafc{% else %}white{% endif %};">
+            <td style="padding:6px; text-align:center; font-weight:bold;">{{ s.service_number }}</td>
+            <td style="padding:6px;">{{ s.loading_name or '-' }}</td>
+            <td style="padding:6px;">{{ s.dumping_name or '-' }}</td>
+            <td style="padding:6px;">{{ s.loading_enter_time[11:16] }}</td>
+            <td style="padding:6px;">{{ s.dumping_exit_time[11:16] }}</td>
+            <td style="padding:6px; text-align:center;">{{ s.loading_duration_minutes }} د</td>
+            <td style="padding:6px; text-align:center;">{{ s.travel_out_minutes }} د</td>
+            <td style="padding:6px; text-align:center;">{{ s.dumping_duration_minutes }} د</td>
+            <td style="padding:6px; text-align:center; font-weight:bold; color:#0f766e;">{{ s.total_cycle_minutes }} د</td>
+        </tr>
+        {% endfor %}
+    </table>
+</div>
+{% endif %}
+
+<!-- کاندید جبهه کار -->
+{% if fronts %}
+<div class="box">
+    <h3 style="margin-top:0;"><i class="fa-solid fa-location-crosshairs" style="color:#8b5cf6;"></i> کاندید جبهه کار ({{ fronts|length }})</h3>
+    <div style="display:grid; grid-template-columns:repeat(auto-fill, minmax(280px, 1fr)); gap:12px;">
+        {% for f in fronts %}
+        <div style="background:white; border-radius:10px; padding:15px; box-shadow:0 3px 8px rgba(0,0,0,0.08); border-right:4px solid #8b5cf6;">
+            <div style="display:flex; justify-content:space-between;">
+                <div>
+                    <b>کاندید {{ loop.index }}</b>
+                    <div style="font-size:11px; color:#94a3b8;">{{ f.first_seen[11:16] }} → {{ f.last_seen[11:16] }}</div>
+                </div>
+                <span style="background:{% if f.trust_level == 'بالا' %}#dcfce7{% elif f.trust_level == 'متوسط' %}#fef3c7{% else %}#fee2e2{% endif %}; color:#0f766e; padding:2px 8px; border-radius:6px; font-size:11px;">{{ f.trust_level }}</span>
+            </div>
+            <div style="margin-top:10px; font-size:12px; color:#475569; line-height:1.8;">
+                📍 <span style="direction:ltr; font-family:monospace;">{{ "%.4f"|format(f.center_lat) }}, {{ "%.4f"|format(f.center_lng) }}</span><br>
+                ⏱ <b>مدت:</b> {{ f.duration_minutes }} دقیقه<br>
+                📊 <b>تعداد نقاط:</b> {{ f.point_count }}<br>
+                🎯 <b>الگو:</b> {{ f.movement_pattern }}
+            </div>
+            {% if not f.confirmed %}
+            <form method="POST" action="/work_fronts/confirm/{{ f.id }}" style="margin-top:10px;">
+                <input type="text" name="zone_name" placeholder="نام جبهه کار" required style="font-size:12px; padding:4px;">
+                <button type="submit" class="btn btn-small btn-green"><i class="fa-solid fa-check"></i> تأیید و ثبت</button>
+            </form>
+            {% else %}
+            <div style="margin-top:8px; color:#15803d; font-size:12px;">✅ تأیید شده</div>
+            {% endif %}
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endif %}
+
+{% endblock %}

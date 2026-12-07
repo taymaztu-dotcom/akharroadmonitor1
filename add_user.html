@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}افزودن کاربر{% endblock %}
+{% block header_title %}افزودن کاربر جدید{% endblock %}
+{% block content %}
+<div class="box form-box">
+    {% if error %}<p style="color:#c0392b;">{{ error }}</p>{% endif %}
+    <form method="POST" action="/add_user">
+        <label>نام کاربری</label>
+        <input type="text" name="username" required>
+        <label>رمز عبور</label>
+        <input type="password" name="password" required>
+        <label>نام کامل</label>
+        <input type="text" name="full_name" required>
+        <label>نقش</label>
+        <select name="role">
+            <option>مدیر</option>
+            <option>کاربر</option>
+        </select>
+        <label>شماره تلفن برای پیامک</label>
+        <input type="text" name="phone" placeholder="مثال 09121234567">
+        <button type="submit" class="btn">ذخیره کاربر</button>
+    </form>
+</div>
+{% endblock %}

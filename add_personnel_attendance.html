@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% block title %}ثبت تردد پرسنل{% endblock %}
+{% block content %}
+
+<div class="box">
+    <h2 style="margin-top:0;"><i class="fa-solid fa-fingerprint" style="color:#fc4a1a;"></i> ثبت دستی تردد پرسنل</h2>
+    <p style="color:#7f8c8d;">ثبت ورود و خروج پرسنل برای یک تاریخ خاص</p>
+</div>
+
+<div class="box formbox">
+    <form method="POST" action="/add_personnel_attendance">
+
+        <div style="background:linear-gradient(135deg,#dcfce7,#f0fdf4); border-right:4px solid #16a34a; padding:18px; border-radius:10px; margin-bottom:20px;">
+            <h3 style="margin-top:0; color:#15803d;"><i class="fa-solid fa-user"></i> اطلاعات تردد</h3>
+
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:15px;">
+                <div>
+                    <label>پرسنل *</label>
+                    <select name="personnel_code" required>
+                        <option value="">— انتخاب پرسنل —</option>
+                        {% for p in personnel_list %}
+                        <option value="{{ p.personnel_code }}">{{ p.full_name }} ({{ p.personnel_code }})</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div>
+                    <label>تاریخ *</label>
+                    <input type="text" name="work_date" required placeholder="1405/06/14" style="direction:ltr;">
+                </div>
+                <div>
+                    <label>ساعت ورود *</label>
+                    <input type="text" name="start_time" required placeholder="07:30" style="direction:ltr;">
+                </div>
+                <div>
+                    <label>ساعت خروج *</label>
+                    <input type="text" name="end_time" required placeholder="17:30" style="direction:ltr;">
+                </div>
+            </div>
+
+            <div style="margin-top:15px; background:#eff6ff; padding:10px; border-radius:6px; font-size:12px; color:#1e3a8a;">
+                💡 <b>نکته:</b> این فرم برای ثبت <b>دستی</b> است. برای همگام‌سازی خودکار از دستگاه ZK به <a href="/attendance_device">اینجا</a> بروید.
+            </div>
+        </div>
+
+        <div style="text-align:center;">
+            <button type="submit" class="btn btn-green"><i class="fa-solid fa-save"></i> ذخیره تردد</button>
+            <a href="/personnel_attendance" class="btn btn-gray"><i class="fa-solid fa-arrow-right"></i> بازگشت به لیست</a>
+        </div>
+    </form>
+</div>
+
+{% endblock %}

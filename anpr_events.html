@@ -1,0 +1,122 @@
+{% extends "base.html" %}
+{% block title %}رویدادهای پلاک‌خوان{% endblock %}
+{% block content %}
+
+<div class="box">
+    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap;">
+        <div>
+            <h2 style="margin:0;"><i class="fa-solid fa-camera" style="color:#eb3349;"></i> رویدادهای پلاک‌خوان</h2>
+            <p style="color:#7f8c8d; margin:5px 0;">{{ events|length }} رویداد</p>
+        </div>
+        <div>
+            <a href="/anpr_events" class="btn btn-small {% if not only_unknown %}btn-blue{% else %}btn-gray{% endif %}">همه</a>
+            <a href="/anpr_events?unknown=1" class="btn btn-small {% if only_unknown %}btn-red{% else %}btn-gray{% endif %}">فقط ناشناس</a>
+        </div>
+    </div>
+</div>
+
+<div class="box">
+    <div style="overflow-x:auto;">
+    <table style="width:100%; border-collapse:collapse; font-size:13px;">
+        <tr style="background:#2c3e50; color:white;">
+            <th style="padding:10px;">زمان</th>
+            <th style="padding:10px;">دوربین</th>
+            <th style="padding:10px;">پلاک</th>
+            <th style="padding:10px;">جهت</th>
+            <th style="padding:10px;">اطمینان</th>
+            <th style="padding:10px;">ماشین</th>
+            <th style="padding:10px;">وضعیت</th>
+            <th style="padding:10px;">تصویر</th>
+            <th style="padding:10px;">عملیات</th>
+        </tr>
+        {% for e in events %}
+        <tr style="background:{% if loop.index % 2 == 0 %}#f8fafc{% else %}white{% endif %};">
+            <td style="padding:6px; direction:ltr; font-size:11px;">{{ e.event_time|jalali_datetime if e.event_time else '-' }}</td>
+            <td style="padding:6px;">{{ e.camera_name or '-' }}</td>
+            <td style="padding:6px; font-family:monospace; font-weight:bold; font-size:14px;" dir="ltr">{{ e.plate_raw }}</td>
+            <td style="padding:6px; text-align:center;">
+                {% if e.direction == 'ورود' %}
+                <span style="background:#dcfce7; color:#15803d; padding:2px 8px; border-radius:6px;">⬅ ورود</span>
+                {% elif e.direction == 'خروج' %}
+                <span style="background:#fee2e2; color:#b91c1c; padding:2px 8px; border-radius:6px;">➡ خروج</span>
+                {% else %}
+                <span style="color:#94a3b8;">-</span>
+                {% endif %}
+                {% if e.direction_source %}
+                <div style="font-size:10px; color:#94a3b8; margin-top:2px;">({{ e.direction_source }})</div>
+                {% endif %}
+            </td>
+            <td style="padding:6px; text-align:center;">{% if e.confidence %}{{ e.confidence|round|int }}%{% else %}-{% endif %}</td>
+            <td style="padding:6px;">
+                {% if e.machine_name %}
+                <b>{{ e.machine_name }}</b>
+                {% else %}
+                <span style="color:#94a3b8;">-</span>
+                {% endif %}
+            </td>
+            <td style="padding:6px;">
+                {% if e.is_known %}
+                <span style="background:#dcfce7; color:#15803d; padding:2px 8px; border-radius:6px; font-size:11px;">✅ شناخته</span>
+                {% else %}
+                <span style="background:#fee2e2; color:#b91c1c; padding:2px 8px; border-radius:6px; font-size:11px;">⚠️ ناشناس</span>
+                {% endif %}
+            </td>
+            <td style="padding:6px;">
+                {% if e.image_url or e.image_path %}
+                <a href="{{ e.image_url or e.image_path }}" target="_blank" rel="noopener noreferrer" class="btn btn-small btn-blue"><i class="fa-solid fa-image"></i></a>
+                {% else %}-{% endif %}
+            </td>
+            <td style="padding:6px;">
+                {% if not e.is_known %}
+                <button data-plate="{{ e.plate_raw }}" onclick="linkModal({{ e.id }}, this.dataset.plate)" class="btn btn-small btn-green">
+                    <i class="fa-solid fa-link"></i> اتصال
+                </button>
+                {% endif %}
+            </td>
+        </tr>
+        {% endfor %}
+    </table>
+    </div>
+</div>
+
+<!-- Modal اتصال -->
+<div id="linkModal" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.5); z-index:9999; justify-content:center; align-items:center;">
+    <div style="background:white; padding:25px; border-radius:12px; width:400px;">
+        <h3 style="margin-top:0;">اتصال پلاک <span id="linkPlate" style="direction:ltr; font-family:monospace;"></span> به ماشین</h3>
+        <form id="linkForm" method="POST">
+            <label>ماشین</label>
+            <select name="machine_id" required>
+                <option value="">— انتخاب —</option>
+                {% for m in cameras %}{% endfor %}
+                <!-- اینجا ماشین‌ها لود می‌شود -->
+            </select>
+            <br><br>
+            <button type="submit" class="btn btn-green">ذخیره و اضافه به Whitelist</button>
+            <button type="button" onclick="closeModal()" class="btn btn-gray">انصراف</button>
+        </form>
+    </div>
+</div>
+
+<script>
+function linkModal(eventId, plate) {
+    document.getElementById("linkPlate").textContent = plate;
+    document.getElementById("linkForm").action = "/anpr_events/link/" + eventId;
+    // بارگذاری ماشین‌ها
+    fetch("/api/machines_locations")
+        .then(r => r.json())
+        .then(data => {
+            var sel = document.querySelector("#linkForm select");
+            sel.innerHTML = '<option value="">— انتخاب —</option>';
+            data.forEach(function(m) {
+                var opt = document.createElement("option");
+                opt.value = m.id || 0;
+                opt.textContent = m.name + " (" + m.code + ")";
+                sel.appendChild(opt);
+            });
+        });
+    document.getElementById("linkModal").style.display = "flex";
+}
+function closeModal() { document.getElementById("linkModal").style.display = "none"; }
+</script>
+
+{% endblock %}

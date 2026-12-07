@@ -1,0 +1,138 @@
+{% extends "base.html" %}
+{% block title %}ویرایش الگوی کاری{% endblock %}
+{% block content %}
+
+<div class="box">
+    <h2 style="color:#2c3e50; margin-top:0;">✏️ ویرایش الگوی کاری</h2>
+
+    <form method="POST">
+
+        <div style="background:linear-gradient(135deg,#e0f2fe,#f0f9ff); border-right:4px solid #0284c7; padding:18px; border-radius:10px; margin:20px 0;">
+            <h3 style="margin-top:0; color:#0369a1;">📌 اطلاعات کلی</h3>
+            
+            <label>نام الگو</label>
+            <input type="text" name="pattern_name" value="{{ pattern.pattern_name }}" required>
+
+            <label>نوع الگو</label>
+            <select name="pattern_type">
+                <option value="عادی" {% if pattern.pattern_type == 'عادی' %}selected{% endif %}>عادی (روزکار)</option>
+                <option value="شب‌کار" {% if pattern.pattern_type == 'شب‌کار' %}selected{% endif %}>شب‌کار</option>
+                <option value="شیفتی" {% if pattern.pattern_type == 'شیفتی' %}selected{% endif %}>شیفتی</option>
+                <option value="ساعتی" {% if pattern.pattern_type == 'ساعتی' %}selected{% endif %}>ساعتی</option>
+            </select>
+
+            <label>توضیحات</label>
+            <textarea name="description" rows="2">{{ pattern.description or '' }}</textarea>
+        </div>
+
+        <div style="background:linear-gradient(135deg,#dcfce7,#f0fdf4); border-right:4px solid #16a34a; padding:18px; border-radius:10px; margin:20px 0;">
+            <h3 style="margin-top:0; color:#15803d;">🕐 ساعت شیفت</h3>
+            
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:15px;">
+                <div>
+                    <label>ساعت شروع کار</label>
+                    <input type="text" name="work_start" value="{{ pattern.work_start }}">
+                </div>
+                <div>
+                    <label>ساعت پایان کار</label>
+                    <input type="text" name="work_end" value="{{ pattern.work_end }}">
+                </div>
+            </div>
+
+            <label style="margin-top:15px;">
+                <input type="checkbox" name="crosses_midnight" value="1" style="width:auto;" {% if pattern.crosses_midnight %}checked{% endif %}>
+                از نصف شب عبور می‌کند
+            </label>
+        </div>
+
+        <div style="background:linear-gradient(135deg,#fef3c7,#fffbeb); border-right:4px solid #d97706; padding:18px; border-radius:10px; margin:20px 0;">
+            <h3 style="margin-top:0; color:#b45309;">🍽️ وعده‌های غذایی</h3>
+            
+            <h4 style="color:#f59e0b;">☀️ صبحانه</h4>
+            <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:10px;">
+                <div><label>شروع</label><input type="text" name="breakfast_start" value="{{ pattern.breakfast_start or '' }}"></div>
+                <div><label>پایان</label><input type="text" name="breakfast_end" value="{{ pattern.breakfast_end or '' }}"></div>
+                <div><label>مدت (دقیقه)</label><input type="number" name="breakfast_duration" value="{{ pattern.breakfast_duration or 0 }}"></div>
+            </div>
+
+            <h4 style="color:#f59e0b;">🥗 ناهار</h4>
+            <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:10px;">
+                <div><label>شروع</label><input type="text" name="lunch_start" value="{{ pattern.lunch_start }}"></div>
+                <div><label>پایان</label><input type="text" name="lunch_end" value="{{ pattern.lunch_end }}"></div>
+                <div><label>مدت (دقیقه)</label><input type="number" name="lunch_duration_minutes" value="{{ pattern.lunch_duration_minutes }}"></div>
+            </div>
+
+            <h4 style="color:#f59e0b;">🌙 شام</h4>
+            <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:10px;">
+                <div><label>شروع</label><input type="text" name="dinner_start" value="{{ pattern.dinner_start or '' }}"></div>
+                <div><label>پایان</label><input type="text" name="dinner_end" value="{{ pattern.dinner_end or '' }}"></div>
+                <div><label>مدت (دقیقه)</label><input type="number" name="dinner_duration" value="{{ pattern.dinner_duration or 0 }}"></div>
+            </div>
+        </div>
+
+        <div style="background:linear-gradient(135deg,#fce7f3,#fdf2f8); border-right:4px solid #db2777; padding:18px; border-radius:10px; margin:20px 0;">
+            <h3 style="margin-top:0; color:#be185d;">⚙️ قوانین کارکرد</h3>
+            
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:15px;">
+                <div><label>کارکرد خالص روزانه (دقیقه)</label><input type="number" name="daily_work_minutes" value="{{ pattern.daily_work_minutes }}"></div>
+                <div><label>اضافه‌کاری بعد از (دقیقه)</label><input type="number" name="overtime_after_minutes" value="{{ pattern.overtime_after_minutes }}"></div>
+                <div><label>تأخیر مجاز (دقیقه)</label><input type="number" name="late_tolerance_minutes" value="{{ pattern.late_tolerance_minutes }}"></div>
+                <div><label>تعجیل مجاز (دقیقه)</label><input type="number" name="early_tolerance_minutes" value="{{ pattern.early_tolerance_minutes }}"></div>
+            </div>
+        </div>
+
+        <div style="background:linear-gradient(135deg,#e0e7ff,#eef2ff); border-right:4px solid #6366f1; padding:18px; border-radius:10px; margin:20px 0;">
+            <h3 style="margin-top:0; color:#4338ca;">🚪 محدوده تردد مجاز</h3>
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:15px;">
+                <div><label>از ساعت</label><input type="text" name="attendance_range_start" value="{{ pattern.attendance_range_start }}"></div>
+                <div><label>تا ساعت</label><input type="text" name="attendance_range_end" value="{{ pattern.attendance_range_end }}"></div>
+            </div>
+            <label>رفتار تک‌تردد</label>
+            <select name="single_punch_behavior">
+                {% for opt in single_punch_options %}
+                <option value="{{ opt }}" {% if pattern.single_punch_behavior == opt %}selected{% endif %}>{{ opt }}</option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <div style="background:linear-gradient(135deg,#ccfbf1,#f0fdfa); border-right:4px solid #0d9488; padding:18px; border-radius:10px; margin:20px 0;">
+            <h3 style="margin-top:0; color:#0f766e;">🔄 چرخش هفته</h3>
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:15px;">
+                <div><label>تعداد هفته در چرخش</label><input type="number" name="rotation_weeks" value="{{ pattern.rotation_weeks }}"></div>
+                <div><label>تاریخ شروع چرخش</label><input type="text" name="rotation_start_date" value="{{ pattern.rotation_start_date or '' }}"></div>
+            </div>
+            <label style="margin-top:15px;">
+                <input type="checkbox" name="is_default" value="1" style="width:auto;" {% if pattern.is_default %}checked{% endif %}>
+                الگوی پیش‌فرض پروژه
+            </label>
+        </div>
+
+        <div style="background:linear-gradient(135deg,#fee2e2,#fef2f2); border-right:4px solid #dc2626; padding:18px; border-radius:10px; margin:20px 0;">
+            <h3 style="margin-top:0; color:#b91c1c;">📅 روزهای هفته</h3>
+            {% for week in [1, 2] %}
+            <div style="margin-top:15px; {% if week == 2 %}border-top:1px dashed #ccc; padding-top:15px;{% endif %}">
+                <h4 style="color:#dc2626;">هفته {{ week }}</h4>
+                <div style="display:grid; grid-template-columns:repeat(7, 1fr); gap:8px;">
+                    {% for day in day_names %}
+                    <div>
+                        <label style="font-size:12px;">{{ day }}</label>
+                        <select name="w{{ week }}_d{{ loop.index0 }}" style="font-size:12px; padding:6px;">
+                            {% for t in day_types %}
+                            <option value="{{ t }}" {% if days_map.get('w'~week~'_d'~loop.index0) == t %}selected{% endif %}>{{ t }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+
+        <div style="margin-top:25px; display:flex; gap:10px; flex-wrap:wrap;">
+            <button type="submit" class="btn btn-green">💾 ذخیره تغییرات</button>
+            <a href="/work_patterns" class="btn btn-gray">↩️ بازگشت به لیست</a>
+        </div>
+    </form>
+</div>
+
+{% endblock %}

@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% block title %}تقویم پروژه{% endblock %}
+{% block content %}
+<div class="box">
+    <h2>تقویم پروژه — {{ current_month }}</h2>
+    
+    <div style="margin-bottom:15px;">
+        <a href="/calendar?month={{ prev_month }}" class="btn btn-small btn-blue">ماه قبل</a>
+        <a href="/calendar?month={{ next_month }}" class="btn btn-small btn-blue">ماه بعد</a>
+        <span style="margin:0 20px; font-weight:bold;">{{ current_month_name }}</span>
+    </div>
+
+    <table style="width:100%; border-collapse:collapse;">
+        <tr>
+            {% for day in day_names %}
+            <th style="background:#2c3e50; color:white; padding:8px;">{{ day }}</th>
+            {% endfor %}
+        </tr>
+        
+        {% for week in calendar_weeks %}
+        <tr>
+            {% for day in week %}
+            <td style="border:1px solid #ddd; padding:8px; vertical-align:top; 
+                       {% if day.status == 'تعطیل' %}background:#ffebee;{% elif day.status == 'نیمه‌تعطیل' %}background:#fff3e0;{% else %}background:#e8f5e9;{% endif %}">
+                
+                {% if day.day %}
+                    <div style="font-weight:bold; font-size:14px;">{{ day.day }}</div>
+                    <div style="font-size:12px; margin-top:4px;">
+                        {{ day.status }}
+                    </div>
+                    {% if day.reason %}
+                    <div style="font-size:11px; color:#666; margin-top:3px;">{{ day.reason }}</div>
+                    {% endif %}
+                    
+                    <div style="margin-top:6px;">
+                        <a href="/calendar/override?date={{ day.date }}" class="btn btn-small btn-orange" style="font-size:10px; padding:3px 8px;">تغییر وضعیت</a>
+                    </div>
+                {% endif %}
+            </td>
+            {% endfor %}
+        </tr>
+        {% endfor %}
+    </table>
+    
+    <div style="margin-top:20px; font-size:13px;">
+        <strong>الگوی فعال:</strong> {{ active_pattern.pattern_name if active_pattern else 'هیچ الگویی انتخاب نشده' }}<br>
+        <strong>چرخش:</strong> {{ active_pattern.rotation_weeks if active_pattern else '-' }} هفته
+    </div>
+</div>
+{% endblock %}

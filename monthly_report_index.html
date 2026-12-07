@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+{% block title %}گزارش کارکرد ماهانه{% endblock %}
+{% block content %}
+<div class="box">
+    <h2 style="margin-top:0;"><i class="fa-solid fa-chart-bar" style="color:#c471f5;"></i> گزارش کارکرد ماهانه</h2>
+    
+    <div style="display:grid; grid-template-columns:1fr 1fr; gap:20px; margin-top:20px;">
+        
+        <div style="background:linear-gradient(135deg,#e0f2fe,#f0f9ff); border-right:4px solid #0284c7; padding:20px; border-radius:10px;">
+            <h3 style="margin-top:0; color:#0369a1;"><i class="fa-solid fa-user"></i> گزارش تفصیلی یک نفر</h3>
+            <form action="javascript:goToReport()">
+                <label>پرسنل</label>
+                <select id="person_id" required>
+                    <option value="">— انتخاب کنید —</option>
+                    {% for p in personnel_list %}
+                    <option value="{{ p.id }}">{{ p.full_name }} ({{ p.personnel_code }})</option>
+                    {% endfor %}
+                </select>
+                
+                <label>سال</label>
+                <select id="year1">
+                    {% for y in years %}
+                    <option value="{{ y }}" {% if y == current_year %}selected{% endif %}>{{ y }}</option>
+                    {% endfor %}
+                </select>
+                
+                <label>ماه</label>
+                <select id="month1">
+                    {% for m in persian_months %}
+                    <option value="{{ loop.index }}" {% if loop.index == current_month %}selected{% endif %}>{{ m }}</option>
+                    {% endfor %}
+                </select>
+                
+                <br><br>
+                <button type="submit" class="btn btn-blue"><i class="fa-solid fa-arrow-left"></i> نمایش گزارش</button>
+            </form>
+        </div>
+        
+        <div style="background:linear-gradient(135deg,#dcfce7,#f0fdf4); border-right:4px solid #16a34a; padding:20px; border-radius:10px;">
+            <h3 style="margin-top:0; color:#15803d;"><i class="fa-solid fa-users"></i> گزارش تجمیعی همه پرسنل</h3>
+            <form action="/monthly_summary" method="GET">
+                <label>سال</label>
+                <select name="year">
+                    {% for y in years %}
+                    <option value="{{ y }}" {% if y == current_year %}selected{% endif %}>{{ y }}</option>
+                    {% endfor %}
+                </select>
+                
+                <label>ماه</label>
+                <select name="month">
+                    {% for m in persian_months %}
+                    <option value="{{ loop.index }}" {% if loop.index == current_month %}selected{% endif %}>{{ m }}</option>
+                    {% endfor %}
+                </select>
+                
+                <br><br>
+                <button type="submit" class="btn btn-green"><i class="fa-solid fa-arrow-left"></i> نمایش گزارش تجمیعی</button>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+function goToReport() {
+    var pid = document.getElementById("person_id").value;
+    var y = document.getElementById("year1").value;
+    var m = document.getElementById("month1").value;
+    if (!pid) { alert("پرسنل را انتخاب کنید"); return; }
+    location.href = "/monthly_report/" + pid + "?year=" + y + "&month=" + m;
+}
+</script>
+{% endblock %}

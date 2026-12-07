@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta charset="UTF-8">
+    <title>ورود به سامانه</title>
+    <style>
+        body { margin:0; font-family:Tahoma,sans-serif; background-image:url('https://picsum.photos/1600/900?random={{ bg_number }}'); background-size:cover; background-position:center; height:100vh; display:flex; align-items:center; justify-content:center; }
+        .login-card { background-color:rgba(255,255,255,0.95); border-radius:12px; padding:35px; width:320px; box-shadow:0 10px 30px rgba(0,0,0,0.3); text-align:center; }
+        .login-card h2 { color:#2c3e50; margin-bottom:5px; }
+        .login-card p.sub { color:#888; font-size:12px; margin-bottom:20px; }
+        .login-card input { width:100%; padding:12px; margin-top:10px; border:1px solid #ccc; border-radius:8px; box-sizing:border-box; font-family:Tahoma,sans-serif; }
+        .login-card button { width:100%; margin-top:20px; padding:12px; border:none; border-radius:8px; background:linear-gradient(180deg,#2ecc71,#27ae60); color:white; font-size:15px; cursor:pointer; box-shadow:0 4px 0 #1e8449; }
+        .login-card button:active { transform:translateY(3px); box-shadow:0 1px 0 #1e8449; }
+        .error-box { background-color:#fdecea; color:#c0392b; padding:10px; border-radius:6px; font-size:13px; margin-bottom:10px; }
+        .login-card a { display:block; margin-top:12px; font-size:12px; color:#2980b9; text-decoration:none; }
+        .footer-note { position:fixed; bottom:10px; width:100%; text-align:center; color:white; font-size:11px; text-shadow:0 1px 3px rgba(0,0,0,0.6); }
+    </style>
+</head>
+<body>
+    <div class="login-card">
+        <h2>{{ company_name }}</h2>
+        <p class="sub">سامانه پایش عملکرد ماشین آلات و پرسنل</p>
+        {% if error %}<div class="error-box">{{ error }}</div>{% endif %}
+        <form method="POST" action="/login">
+            <input type="text" name="username" placeholder="نام کاربری" required>
+            <input type="password" name="password" placeholder="رمز عبور" required>
+            <button type="submit">ورود به سامانه</button>
+        </form>
+        <a href="/forgot_password">رمز عبور را فراموش کرده‌ام</a>
+    </div>
+    <div class="footer-note">تمامی حقوق مادی و معنوی این سامانه محفوظ و متعلق به دکتر سعید داداشی می‌باشد.</div>
+</body>
+</html>

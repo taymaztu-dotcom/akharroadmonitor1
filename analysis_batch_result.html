@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block title %}نتیجه تحلیل گروهی{% endblock %}
+{% block content %}
+
+<div class="box">
+    <h2 style="margin-top:0;"><i class="fa-solid fa-list-check" style="color:#16a34a;"></i> نتیجه تحلیل گروهی — {{ date_jalali }}</h2>
+    <p style="color:#7f8c8d;">تحلیل {{ results|length }} ماشین انجام شد</p>
+
+    <table style="width:100%; border-collapse:collapse;">
+        <tr style="background:#2c3e50; color:white;">
+            <th style="padding:10px;">#</th>
+            <th style="padding:10px;">کد ماشین</th>
+            <th style="padding:10px;">وضعیت</th>
+            <th style="padding:10px;">توقف‌ها</th>
+            <th style="padding:10px;">رویداد Zone</th>
+            <th style="padding:10px;">سرویس</th>
+            <th style="padding:10px;">جبهه کار</th>
+            <th style="padding:10px;">خلاصه</th>
+        </tr>
+        {% for r in results %}
+        <tr style="background:{% if loop.index % 2 == 0 %}#f8fafc{% else %}white{% endif %};">
+            <td style="padding:8px; text-align:center;">{{ loop.index }}</td>
+            <td style="padding:8px; font-weight:bold;">{{ r.machine_code }}</td>
+            <td style="padding:8px; text-align:center;">
+                {% if r.success %}
+                <span style="background:#dcfce7; color:#15803d; padding:2px 8px; border-radius:6px; font-size:12px;">✅ موفق</span>
+                {% else %}
+                <span style="background:#fee2e2; color:#b91c1c; padding:2px 8px; border-radius:6px; font-size:12px;" title="{{ r.error }}">❌ خطا</span>
+                {% endif %}
+            </td>
+            <td style="padding:8px; text-align:center;">{{ r.steps.stops or 0 }}</td>
+            <td style="padding:8px; text-align:center;">{{ r.steps.zone_events or 0 }}</td>
+            <td style="padding:8px; text-align:center; color:#0f766e; font-weight:bold;">{{ r.steps.truck_services or 0 }}</td>
+            <td style="padding:8px; text-align:center;">{{ r.steps.work_fronts or 0 }}</td>
+            <td style="padding:8px; text-align:center;">{{ r.steps.summary or '-' }}</td>
+        </tr>
+        {% endfor %}
+    </table>
+
+    <div style="margin-top:20px;">
+        <a href="/analysis" class="btn btn-gray"><i class="fa-solid fa-arrow-right"></i> بازگشت</a>
+        <a href="/truck_services_report?date={{ date_jalali }}" class="btn btn-blue"><i class="fa-solid fa-truck"></i> گزارش سرویس‌ها</a>
+        <a href="/work_fronts_report?date={{ date_jalali }}" class="btn btn-purple"><i class="fa-solid fa-map-location-dot"></i> جبهه‌های کار</a>
+    </div>
+</div>
+
+{% endblock %}

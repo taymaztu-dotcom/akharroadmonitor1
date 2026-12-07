@@ -1,0 +1,205 @@
+{% extends "base.html" %}
+{% block title %}افزودن الگوی کاری{% endblock %}
+{% block content %}
+
+<div class="box">
+    <h2 style="color:#2c3e50; margin-top:0;">➕ افزودن الگوی کاری جدید</h2>
+    <p style="color:#7f8c8d;">الگوهای کاری برای پرسنل مختلف (نگهبان، راننده، کارگر روزکار، شب‌کار...) قابل تعریف است.</p>
+
+    <form method="POST">
+
+        <!-- بخش ۱: اطلاعات کلی -->
+        <div style="background:linear-gradient(135deg,#e0f2fe,#f0f9ff); border-right:4px solid #0284c7; padding:18px; border-radius:10px; margin:20px 0;">
+            <h3 style="margin-top:0; color:#0369a1;">📌 اطلاعات کلی</h3>
+            
+            <label>نام الگو (مثلاً: نگهبان شب / راننده کامیون / کارگر روزکار)</label>
+            <input type="text" name="pattern_name" required>
+
+            <label>نوع الگو</label>
+            <select name="pattern_type">
+                <option value="عادی">عادی (روزکار)</option>
+                <option value="شب‌کار">شب‌کار (عبور از نصف شب)</option>
+                <option value="شیفتی">شیفتی</option>
+                <option value="ساعتی">ساعتی</option>
+            </select>
+
+            <label>توضیحات (اختیاری)</label>
+            <textarea name="description" rows="2" placeholder="این الگو برای چه گروه پرسنلی است؟"></textarea>
+        </div>
+
+        <!-- بخش ۲: ساعت شیفت -->
+        <div style="background:linear-gradient(135deg,#dcfce7,#f0fdf4); border-right:4px solid #16a34a; padding:18px; border-radius:10px; margin:20px 0;">
+            <h3 style="margin-top:0; color:#15803d;">🕐 ساعت شیفت</h3>
+            
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:15px;">
+                <div>
+                    <label>ساعت شروع کار</label>
+                    <input type="text" name="work_start" value="07:30" required>
+                </div>
+                <div>
+                    <label>ساعت پایان کار</label>
+                    <input type="text" name="work_end" value="17:30" required>
+                </div>
+            </div>
+
+            <label style="margin-top:15px;">
+                <input type="checkbox" name="crosses_midnight" value="1" style="width:auto;">
+                این الگو از نصف شب عبور می‌کند (مثلاً ۲۲:۰۰ تا ۰۶:۰۰ صبح روز بعد)
+            </label>
+        </div>
+
+        <!-- بخش ۳: وعده‌های غذایی -->
+        <div style="background:linear-gradient(135deg,#fef3c7,#fffbeb); border-right:4px solid #d97706; padding:18px; border-radius:10px; margin:20px 0;">
+            <h3 style="margin-top:0; color:#b45309;">🍽️ وعده‌های غذایی</h3>
+            <p style="font-size:12px; color:#78716c;">این وعده‌ها از کارکرد خالص کسر می‌شوند</p>
+            
+            <h4 style="color:#f59e0b;">☀️ صبحانه</h4>
+            <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:10px;">
+                <div>
+                    <label>شروع</label>
+                    <input type="text" name="breakfast_start" placeholder="09:00">
+                </div>
+                <div>
+                    <label>پایان</label>
+                    <input type="text" name="breakfast_end" placeholder="09:15">
+                </div>
+                <div>
+                    <label>مدت (دقیقه)</label>
+                    <input type="number" name="breakfast_duration" value="0" min="0">
+                </div>
+            </div>
+
+            <h4 style="color:#f59e0b;">🥗 ناهار</h4>
+            <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:10px;">
+                <div>
+                    <label>شروع</label>
+                    <input type="text" name="lunch_start" value="13:00">
+                </div>
+                <div>
+                    <label>پایان</label>
+                    <input type="text" name="lunch_end" value="14:00">
+                </div>
+                <div>
+                    <label>مدت (دقیقه)</label>
+                    <input type="number" name="lunch_duration_minutes" value="60" min="0">
+                </div>
+            </div>
+
+            <h4 style="color:#f59e0b;">🌙 شام</h4>
+            <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:10px;">
+                <div>
+                    <label>شروع</label>
+                    <input type="text" name="dinner_start" placeholder="20:00">
+                </div>
+                <div>
+                    <label>پایان</label>
+                    <input type="text" name="dinner_end" placeholder="20:30">
+                </div>
+                <div>
+                    <label>مدت (دقیقه)</label>
+                    <input type="number" name="dinner_duration" value="0" min="0">
+                </div>
+            </div>
+        </div>
+
+        <!-- بخش ۴: قوانین کارکرد -->
+        <div style="background:linear-gradient(135deg,#fce7f3,#fdf2f8); border-right:4px solid #db2777; padding:18px; border-radius:10px; margin:20px 0;">
+            <h3 style="margin-top:0; color:#be185d;">⚙️ قوانین کارکرد</h3>
+            
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:15px;">
+                <div>
+                    <label>کارکرد خالص روزانه (دقیقه)</label>
+                    <input type="number" name="daily_work_minutes" value="480" min="0">
+                    <div style="font-size:11px; color:#94a3b8; margin-top:3px;">۴۸۰ دقیقه = ۸ ساعت</div>
+                </div>
+                <div>
+                    <label>اضافه‌کاری بعد از (دقیقه)</label>
+                    <input type="number" name="overtime_after_minutes" value="480" min="0">
+                </div>
+                <div>
+                    <label>تأخیر مجاز (دقیقه)</label>
+                    <input type="number" name="late_tolerance_minutes" value="10" min="0">
+                </div>
+                <div>
+                    <label>تعجیل مجاز (دقیقه)</label>
+                    <input type="number" name="early_tolerance_minutes" value="10" min="0">
+                </div>
+            </div>
+        </div>
+
+        <!-- بخش ۵: محدوده تردد مجاز -->
+        <div style="background:linear-gradient(135deg,#e0e7ff,#eef2ff); border-right:4px solid #6366f1; padding:18px; border-radius:10px; margin:20px 0;">
+            <h3 style="margin-top:0; color:#4338ca;">🚪 محدوده تردد مجاز</h3>
+            
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:15px;">
+                <div>
+                    <label>از ساعت</label>
+                    <input type="text" name="attendance_range_start" value="06:00">
+                </div>
+                <div>
+                    <label>تا ساعت</label>
+                    <input type="text" name="attendance_range_end" value="22:00">
+                </div>
+            </div>
+
+            <label>رفتار تک‌تردد</label>
+            <select name="single_punch_behavior">
+                {% for opt in single_punch_options %}
+                <option value="{{ opt }}">{{ opt }}</option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <!-- بخش ۶: چرخش هفته -->
+        <div style="background:linear-gradient(135deg,#ccfbf1,#f0fdfa); border-right:4px solid #0d9488; padding:18px; border-radius:10px; margin:20px 0;">
+            <h3 style="margin-top:0; color:#0f766e;">🔄 چرخش هفته</h3>
+            
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:15px;">
+                <div>
+                    <label>تعداد هفته در چرخش</label>
+                    <input type="number" name="rotation_weeks" value="1" min="1" max="4" id="rotationWeeks">
+                    <div style="font-size:11px; color:#94a3b8; margin-top:3px;">۱ = هر هفته یکسان | ۲ = دو هفته متناوب</div>
+                </div>
+                <div>
+                    <label>تاریخ شروع چرخش (شمسی)</label>
+                    <input type="text" name="rotation_start_date" placeholder="1405/06/01">
+                </div>
+            </div>
+
+            <label style="margin-top:15px;">
+                <input type="checkbox" name="is_default" value="1" style="width:auto;">
+                این الگو پیش‌فرض پروژه باشد
+            </label>
+        </div>
+
+        <!-- بخش ۷: روزهای هفته -->
+        <div style="background:linear-gradient(135deg,#fee2e2,#fef2f2); border-right:4px solid #dc2626; padding:18px; border-radius:10px; margin:20px 0;">
+            <h3 style="margin-top:0; color:#b91c1c;">📅 روزهای هفته</h3>
+
+            {% for week in [1, 2] %}
+            <div style="margin-top:15px; {% if week == 2 %}border-top:1px dashed #ccc; padding-top:15px;{% endif %}">
+                <h4 style="color:#dc2626;">هفته {{ week }}</h4>
+                <div style="display:grid; grid-template-columns:repeat(7, 1fr); gap:8px;">
+                    {% for day in day_names %}
+                    <div>
+                        <label style="font-size:12px;">{{ day }}</label>
+                        <select name="w{{ week }}_d{{ loop.index0 }}" style="font-size:12px; padding:6px;">
+                            {% for t in day_types %}
+                            <option value="{{ t }}">{{ t }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+
+        <div style="margin-top:25px; display:flex; gap:10px; flex-wrap:wrap;">
+            <button type="submit" class="btn btn-green">💾 ذخیره الگوی کاری</button>
+            <a href="/work_patterns" class="btn btn-gray">↩️ بازگشت به لیست</a>
+        </div>
+    </form>
+</div>
+
+{% endblock %}

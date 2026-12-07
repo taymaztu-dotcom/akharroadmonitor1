@@ -1,0 +1,131 @@
+{% extends "base.html" %}
+{% block title %}تحلیل {{ machine.name }}{% endblock %}
+{% block content %}
+
+<div class="box">
+    <h2 style="margin-top:0;">
+        <i class="fa-solid fa-microscope" style="color:#834d9b;"></i>
+        تحلیل اختصاصی — {{ machine.name }}
+    </h2>
+    <p style="color:#7f8c8d;">
+        دسته: <b>{{ result.category or '-' }}</b> |
+        نوع عملیاتی: {{ machine.operational_type or '-' }} |
+        تاریخ: {{ date_jalali }}
+    </p>
+</div>
+
+{% if result.status == 'ok' %}
+
+    {% if result.category == 'لودر' or result.category == 'بیل مکانیکی' %}
+    <div class="box">
+        <h3 style="margin-top:0;"><i class="fa-solid fa-chart-column"></i> شاخص‌های لودر / بیل</h3>
+        <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(200px,1fr)); gap:12px;">
+            <div style="background:#e0f2fe; padding:15px; border-radius:10px; text-align:center;">
+                <div style="font-size:12px; color:#0369a1;">نقاط GPS</div>
+                <div style="font-size:26px; font-weight:bold;">{{ result.total_points }}</div>
+            </div>
+            <div style="background:#dcfce7; padding:15px; border-radius:10px; text-align:center;">
+                <div style="font-size:12px; color:#15803d;">زمان حرکت</div>
+                <div style="font-size:26px; font-weight:bold;">{{ result.moving_minutes }}</div>
+                <div style="font-size:11px;">دقیقه</div>
+            </div>
+            <div style="background:#fef3c7; padding:15px; border-radius:10px; text-align:center;">
+                <div style="font-size:12px; color:#b45309;">زمان توقف</div>
+                <div style="font-size:26px; font-weight:bold;">{{ result.stopped_minutes }}</div>
+                <div style="font-size:11px;">دقیقه</div>
+            </div>
+            <div style="background:#ccfbf1; padding:15px; border-radius:10px; text-align:center;">
+                <div style="font-size:12px; color:#0f766e;">بارگیری احتمالی</div>
+                <div style="font-size:26px; font-weight:bold;">{{ result.estimated_loading_events }}</div>
+                <div style="font-size:11px;">بار</div>
+            </div>
+        </div>
+
+        {% if result.trucks_paired %}
+        <div style="margin-top:15px;">
+            <h4>کامیون‌های نزدیک شده:</h4>
+            <div style="display:flex; flex-wrap:wrap; gap:8px;">
+                {% for name, count in result.trucks_paired.items() %}
+                <div style="background:white; padding:8px 12px; border-radius:8px; box-shadow:0 2px 5px rgba(0,0,0,0.08); border-right:3px solid #6366f1;">
+                    <b>{{ name }}</b> — {{ count }} بار
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+        {% endif %}
+        {% if result.note %}
+        <div style="margin-top:12px; background:#fef9c3; padding:10px; border-radius:6px; font-size:12px;">
+            💡 {{ result.note }}
+        </div>
+        {% endif %}
+    </div>
+    {% endif %}
+
+    {% if result.category in ['بلدوزر', 'گریدر'] %}
+    <div class="box">
+        <h3 style="margin-top:0;"><i class="fa-solid fa-road"></i> شاخص‌های بلدوزر / گریدر</h3>
+        <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(200px,1fr)); gap:12px;">
+            <div style="background:#e0f2fe; padding:15px; border-radius:10px; text-align:center;">
+                <div style="font-size:12px;">مسافت طی شده</div>
+                <div style="font-size:26px; font-weight:bold; color:#0369a1;">{{ result.total_distance_km }}</div>
+                <div style="font-size:11px;">کیلومتر</div>
+            </div>
+            <div style="background:#fce7f3; padding:15px; border-radius:10px; text-align:center;">
+                <div style="font-size:12px;">پاس‌های احتمالی</div>
+                <div style="font-size:26px; font-weight:bold; color:#be185d;">{{ result.estimated_passes }}</div>
+            </div>
+            <div style="background:#fef3c7; padding:15px; border-radius:10px; text-align:center;">
+                <div style="font-size:12px;">وسعت محدوده کار</div>
+                <div style="font-size:26px; font-weight:bold; color:#b45309;">{{ result.work_area_span_meters }}</div>
+                <div style="font-size:11px;">متر</div>
+            </div>
+        </div>
+        {% if result.night_park_lat %}
+        <div style="margin-top:12px; background:#f0f9ff; padding:10px; border-radius:6px; font-size:12px;">
+            🌙 <b>محل پارک شبانه:</b> {{ result.night_park_lat|round(5) }}, {{ result.night_park_lng|round(5) }}
+        </div>
+        {% endif %}
+    </div>
+    {% endif %}
+
+    {% if result.category == 'غلطک' %}
+    <div class="box">
+        <h3 style="margin-top:0;"><i class="fa-solid fa-circle-notch"></i> شاخص‌های غلطک</h3>
+        <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(200px,1fr)); gap:12px;">
+            <div style="background:#e0f2fe; padding:15px; border-radius:10px; text-align:center;">
+                <div style="font-size:12px;">مسافت کل</div>
+                <div style="font-size:26px; font-weight:bold;">{{ result.total_distance_km }}</div>
+                <div style="font-size:11px;">کیلومتر</div>
+            </div>
+        </div>
+        <div style="margin-top:12px; background:#fef9c3; padding:10px; border-radius:6px; font-size:12px;">
+            💡 {{ result.note }}
+        </div>
+    </div>
+    {% endif %}
+
+    <div class="box" style="background:#f8fafc;">
+        <div style="font-size:12px; color:#64748b;">
+            <b>اولین نقطه:</b> {{ result.first_point }}<br>
+            <b>آخرین نقطه:</b> {{ result.last_point }}
+        </div>
+    </div>
+
+{% elif result.use_default %}
+    <div class="box" style="background:#dbeafe; padding:20px; text-align:center; border-radius:10px;">
+        <h3 style="color:#1e40af;">این ماشین از تحلیل کامیون استفاده می‌کند</h3>
+        <p>برای مشاهده تحلیل، به صفحه <a href="/machine_analysis/{{ machine.id }}?date={{ date_jalali }}">تحلیل استاندارد</a> بروید.</p>
+    </div>
+{% else %}
+    <div class="box" style="background:#fef2f2; padding:20px; text-align:center; border-radius:10px;">
+        <h3 style="color:#b91c1c;">⚠️ {{ result.status }}</h3>
+        <p>برای این تاریخ داده کافی وجود ندارد.</p>
+    </div>
+{% endif %}
+
+<div class="box" style="text-align:center;">
+    <a href="/machines" class="btn btn-gray"><i class="fa-solid fa-arrow-right"></i> بازگشت به ماشین‌آلات</a>
+    <a href="/machine_analysis/{{ machine.id }}?date={{ date_jalali }}" class="btn btn-blue"><i class="fa-solid fa-chart-bar"></i> تحلیل استاندارد</a>
+</div>
+
+{% endblock %}

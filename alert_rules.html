@@ -1,0 +1,113 @@
+{% extends "base.html" %}
+{% block title %}قوانین هشدار{% endblock %}
+{% block content %}
+
+<div class="box">
+    <div style="display:flex; justify-content:space-between; align-items:center;">
+        <div>
+            <h2 style="margin:0;"><i class="fa-solid fa-bell" style="color:#dc2626;"></i> قوانین هشدار خودکار</h2>
+            <p style="color:#7f8c8d; margin:5px 0;">تنظیم هشدارهایی که سیستم به‌طور خودکار ایجاد و ارسال می‌کند</p>
+        </div>
+        <button onclick="runCheckNow()" class="btn btn-orange"><i class="fa-solid fa-play"></i> اجرای دستی چک هشدارها</button>
+    </div>
+    <div id="runResult" style="margin-top:10px;"></div>
+</div>
+
+{% for r in rules %}
+<div class="box" style="border-right:5px solid {% if r.severity == 'critical' %}#dc2626{% elif r.severity == 'warning' %}#f59e0b{% else %}#3498db{% endif %};">
+    <form method="POST">
+        <input type="hidden" name="rule_id" value="{{ r.id }}">
+
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap;">
+            <div>
+                <h3 style="margin:0;">
+                    {% if r.severity == 'critical' %}🚨{% elif r.severity == 'warning' %}⚠️{% else %}ℹ️{% endif %}
+                    {{ r.rule_name }}
+                </h3>
+                <div style="font-size:12px; color:#64748b; margin-top:4px;">{{ r.description }}</div>
+            </div>
+            <label style="font-size:14px;">
+                <input type="checkbox" name="enabled_{{ r.id }}" value="1" {% if r.is_enabled %}checked{% endif %} style="width:auto;">
+                فعال
+            </label>
+        </div>
+
+        <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(180px, 1fr)); gap:12px; margin-top:15px;">
+            {% if r.rule_key in ['suspicious_stop', 'gps_offline', 'late_start', 'early_end', 'data_mismatch'] %}
+            <div>
+                <label>آستانه دقیقه</label>
+                <input type="number" name="minutes_{{ r.id }}" value="{{ r.threshold_minutes }}" min="0">
+            </div>
+            {% endif %}
+
+            {% if r.rule_key == 'low_service_rate' %}
+            <div>
+                <label>آستانه درصد</label>
+                <input type="number" name="percent_{{ r.id }}" value="{{ r.threshold_percent }}" min="0" max="100">
+            </div>
+            {% endif %}
+
+            {% if r.rule_key == 'low_voltage' %}
+            <div>
+                <label>آستانه ولتاژ (V)</label>
+                <input type="number" step="0.1" name="value_{{ r.id }}" value="{{ r.threshold_value }}">
+            </div>
+            {% endif %}
+
+            <div>
+                <label>سطح خطر</label>
+                <select name="severity_{{ r.id }}">
+                    <option value="info" {% if r.severity == 'info' %}selected{% endif %}>اطلاع</option>
+                    <option value="warning" {% if r.severity == 'warning' %}selected{% endif %}>هشدار</option>
+                    <option value="critical" {% if r.severity == 'critical' %}selected{% endif %}>بحرانی</option>
+                </select>
+            </div>
+
+            <div>
+                <label>فاصله چک (دقیقه)</label>
+                <input type="number" name="interval_{{ r.id }}" value="{{ r.check_interval_minutes }}" min="1">
+            </div>
+        </div>
+
+        <div style="margin-top:15px;">
+            <b>کانال ارسال:</b>
+            <div style="display:flex; gap:15px; margin-top:8px;">
+                <label><input type="checkbox" name="tg_{{ r.id }}" value="1" {% if r.send_telegram %}checked{% endif %} style="width:auto;"> 📱 تلگرام</label>
+                <label><input type="checkbox" name="sms_{{ r.id }}" value="1" {% if r.send_sms %}checked{% endif %} style="width:auto;"> 💬 پیامک</label>
+                <label><input type="checkbox" name="panel_{{ r.id }}" value="1" {% if r.send_panel %}checked{% endif %} style="width:auto;"> 🔔 پنل</label>
+            </div>
+        </div>
+
+        <div style="margin-top:12px;">
+            <button type="submit" class="btn btn-small btn-green"><i class="fa-solid fa-save"></i> ذخیره</button>
+            {% if r.last_check_at %}
+            <span style="font-size:11px; color:#94a3b8; margin-right:10px;">آخرین چک: {{ r.last_check_at }}</span>
+            {% endif %}
+        </div>
+    </form>
+</div>
+{% endfor %}
+
+<script>
+function runCheckNow() {
+    var res = document.getElementById("runResult");
+    res.innerHTML = "⏳ در حال اجرا...";
+    fetch("/alerts/run_check_now", { method: "POST" })
+        .then(r => r.json())
+        .then(data => {
+            if (data.ok) {
+                var msg = "✅ چک انجام شد. نتایج: ";
+                for (var k in data.results) {
+                    if (typeof data.results[k] === "number") {
+                        msg += k + "=" + data.results[k] + " | ";
+                    }
+                }
+                res.innerHTML = "<div style='background:#dcfce7; color:#15803d; padding:10px; border-radius:8px;'>" + msg + "</div>";
+            } else {
+                res.innerHTML = "<div style='background:#fee2e2; color:#b91c1c; padding:10px; border-radius:8px;'>❌ " + data.error + "</div>";
+            }
+        });
+}
+</script>
+
+{% endblock %}

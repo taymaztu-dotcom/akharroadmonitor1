@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% block title %}نقشه ماشین آلات{% endblock %}
+{% block header_title %}نقشه موقعیت ماشین آلات{% endblock %}
+{% block content %}
+<div class="box">
+    <p style="font-size:13px; color:#666;">
+        اگر برای ماشینی موقعیت واقعی ارسال شده باشد، همان روی نقشه می‌آید. در غیر این صورت موقعیت نمونه نمایش داده می‌شود.
+    </p>
+    <div id="machines-map" style="width:100%; height:500px; border-radius:8px; overflow:hidden;"></div>
+</div>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+    var machinesData = JSON.parse({{ machines_json | tojson }});
+    function escHtml(value) {
+        return String(value == null ? '' : value).replace(/[&<>\"']/g, function (c) {
+            return {'&':'&amp;','<':'&lt;','>':'&gt;','\"':'&quot;',"'":'&#39;'}[c];
+        });
+    }
+    var mapMarkers = {};
+    var map = L.map('machines-map').setView([35.70, 51.40], 12);
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        maxZoom: 19,
+        attribution: '&copy; OpenStreetMap contributors'
+    }).addTo(map);
+    function drawMachines(list) {
+        list.forEach(function (machine) {
+            var text = "<b>" + escHtml(machine.name) + "</b><br>کد: " + escHtml(machine.code) + "<br>نوع: " + escHtml(machine.type);
+            if (machine.has_real_point) text += "<br>موقعیت واقعی";
+            if (mapMarkers[machine.code]) {
+                mapMarkers[machine.code].setLatLng([machine.lat, machine.lng]);
+                mapMarkers[machine.code].bindPopup(text);
+            } else {
+                var marker = L.marker([machine.lat, machine.lng]).addTo(map);
+                marker.bindPopup(text);
+                mapMarkers[machine.code] = marker;
+            }
+        });
+    }
+    drawMachines(machinesData);
+</script>
+{% endblock %}
+{% block scripts %}
+<script>
+    function refreshMachineLocations() {
+        fetch("/api/machines_locations")
+            .then(function (response) { return response.json(); })
+            .then(function (list) {
+                drawMachines(list);
+                window.resetUpdateTimer();
+            });
+    }
+    setInterval(refreshMachineLocations, 5000);
+</script>
+{% endblock %}

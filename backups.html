@@ -1,0 +1,150 @@
+{% extends "base.html" %}
+{% block title %}پشتیبان‌گیری{% endblock %}
+{% block content %}
+
+<div class="box">
+    <h2 style="margin-top:0;"><i class="fa-solid fa-database" style="color:#0d9488;"></i> مدیریت پشتیبان‌گیری (Backup)</h2>
+    <p style="color:#7f8c8d;">پشتیبان روزانه به‌صورت خودکار ساعت ۲ بامداد ساخته می‌شود</p>
+</div>
+
+<!-- آمار -->
+<div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(180px,1fr)); gap:12px; margin-bottom:15px;">
+    <div style="background:linear-gradient(135deg,#667eea,#764ba2); color:white; padding:18px; border-radius:12px; text-align:center;">
+        <div style="font-size:12px; opacity:0.9;">تعداد پشتیبان‌ها</div>
+        <div style="font-size:32px; font-weight:bold;">{{ stats.count }}</div>
+    </div>
+    <div style="background:linear-gradient(135deg,#11998e,#38ef7d); color:white; padding:18px; border-radius:12px; text-align:center;">
+        <div style="font-size:12px; opacity:0.9;">حجم کل</div>
+        <div style="font-size:32px; font-weight:bold;">{{ stats.total_size_mb }}</div>
+        <div style="font-size:11px; opacity:0.85;">مگابایت</div>
+    </div>
+    <div style="background:linear-gradient(135deg,#fc4a1a,#f7b733); color:white; padding:18px; border-radius:12px; text-align:center;">
+        <div style="font-size:12px; opacity:0.9;">جدیدترین</div>
+        <div style="font-size:14px; font-weight:bold; margin-top:6px; direction:ltr;">{{ stats.newest|jalali_datetime if stats.newest else '-' }}</div>
+    </div>
+    <div style="background:linear-gradient(135deg,#c471f5,#fa71cd); color:white; padding:18px; border-radius:12px; text-align:center;">
+        <div style="font-size:12px; opacity:0.9;">قدیمی‌ترین</div>
+        <div style="font-size:14px; font-weight:bold; margin-top:6px; direction:ltr;">{{ stats.oldest|jalali_datetime if stats.oldest else '-' }}</div>
+    </div>
+</div>
+
+<!-- عملیات -->
+<div class="box">
+    <h3 style="margin-top:0;"><i class="fa-solid fa-bolt"></i> عملیات سریع</h3>
+    <div style="display:flex; flex-wrap:wrap; gap:10px; align-items:center;">
+        <button onclick="createBackup()" class="btn btn-green"><i class="fa-solid fa-download"></i> ساخت پشتیبان الان</button>
+
+        <div style="display:inline-flex; align-items:center; gap:8px; background:#f8fafc; padding:8px 15px; border-radius:8px;">
+            نگهداری آخرین
+            <input type="number" id="keepCount" value="30" min="5" style="width:60px; padding:4px; text-align:center;">
+            پشتیبان و حذف بقیه
+            <button onclick="cleanup()" class="btn btn-small btn-orange"><i class="fa-solid fa-broom"></i> پاک‌سازی</button>
+        </div>
+    </div>
+    <div id="operationResult" style="margin-top:12px;"></div>
+</div>
+
+<!-- لیست -->
+<div class="box">
+    <h3 style="margin-top:0;"><i class="fa-solid fa-list"></i> لیست پشتیبان‌ها ({{ backups|length }})</h3>
+    {% if backups %}
+    <div style="overflow-x:auto;">
+    <table style="width:100%; border-collapse:collapse;">
+        <tr style="background:#2c3e50; color:white;">
+            <th style="padding:10px;">نام فایل</th>
+            <th style="padding:10px;">نوع</th>
+            <th style="padding:10px;">حجم</th>
+            <th style="padding:10px;">تاریخ ساخت</th>
+            <th style="padding:10px;">عملیات</th>
+        </tr>
+        {% for b in backups %}
+        <tr style="background:{% if loop.index % 2 == 0 %}#f8fafc{% else %}white{% endif %};">
+            <td style="padding:8px; font-family:monospace; font-size:12px; direction:ltr;">{{ b.filename }}</td>
+            <td style="padding:8px;">
+                {% if b.compressed %}
+                <span style="background:#dbeafe; color:#2563eb; padding:2px 8px; border-radius:6px; font-size:11px;">فشرده</span>
+                {% else %}
+                <span style="background:#dcfce7; color:#15803d; padding:2px 8px; border-radius:6px; font-size:11px;">DB</span>
+                {% endif %}
+            </td>
+            <td style="padding:8px; text-align:center; font-weight:bold;">
+                {{ b.size_mb|round(2) }} MB
+            </td>
+            <td style="padding:8px; direction:ltr; font-family:monospace; font-size:12px;">{{ b.created_at|jalali_datetime }}</td>
+            <td style="padding:8px;">
+                <a href="/backup/download/{{ b.filename }}" class="btn btn-small btn-blue"><i class="fa-solid fa-download"></i> دانلود</a>
+                <button onclick="deleteBackup('{{ b.filename }}')" class="btn btn-small btn-red"><i class="fa-solid fa-trash"></i></button>
+            </td>
+        </tr>
+        {% endfor %}
+    </table>
+    </div>
+    {% else %}
+    <div style="text-align:center; padding:30px; color:#94a3b8;">
+        <div style="font-size:36px;"><i class="fa-solid fa-database"></i></div>
+        <div style="margin-top:10px;">هنوز پشتیبانی ساخته نشده</div>
+        <button onclick="createBackup()" class="btn btn-green" style="margin-top:15px;"><i class="fa-solid fa-download"></i> ساخت اولین پشتیبان</button>
+    </div>
+    {% endif %}
+</div>
+
+<div class="box" style="background:#fffbeb; border:1px solid #fbbf24;">
+    <h4 style="margin-top:0; color:#92400e;"><i class="fa-solid fa-info-circle"></i> راهنما</h4>
+    <div style="font-size:13px; color:#78350f; line-height:1.9;">
+        <b>محتوای پشتیبان:</b> کل دیتابیس + تصاویر پلاک‌خوان (تا 100MB)<br>
+        <b>زمان‌بندی:</b> هر شب ساعت ۲ بامداد به‌طور خودکار<br>
+        <b>نگهداری:</b> پیش‌فرض ۳۰ نسخه آخر — قابل تنظیم<br><br>
+        📌 پشتیبان‌ها را می‌توانید دانلود و در جای امن نگهداری کنید<br>
+        📌 برای بازیابی، فایل zip را باز کنید و `roadmonitor.db` را جایگزین کنید
+    </div>
+</div>
+
+<script>
+function showResult(msg, isError) {
+    var el = document.getElementById("operationResult");
+    var bg = isError ? "#fee2e2" : "#dcfce7";
+    var color = isError ? "#b91c1c" : "#15803d";
+    var icon = isError ? "❌" : "✅";
+    el.innerHTML = '<div style="background:' + bg + '; color:' + color + '; padding:10px; border-radius:6px;">' + icon + ' ' + msg + '</div>';
+}
+
+function createBackup() {
+    showResult("در حال ساخت پشتیبان...", false);
+    fetch("/backup/create", { method: "POST" })
+        .then(r => r.json())
+        .then(data => {
+            if (data.ok) {
+                showResult("پشتیبان ساخته شد: " + data.filename + " (" + data.size_mb + " MB)", false);
+                setTimeout(function() { location.reload(); }, 1500);
+            } else {
+                showResult(data.error || "خطای ناشناخته", true);
+            }
+        })
+        .catch(e => showResult("خطای اتصال: " + e, true));
+}
+
+function deleteBackup(filename) {
+    if (!confirm("پشتیبان " + filename + " حذف شود؟")) return;
+    fetch("/backup/delete/" + encodeURIComponent(filename), { method: "POST" })
+        .then(r => r.json())
+        .then(data => {
+            if (data.ok) location.reload();
+            else showResult(data.error, true);
+        });
+}
+
+function cleanup() {
+    var keep = document.getElementById("keepCount").value;
+    if (!confirm("پشتیبان‌های قدیمی حذف شوند (فقط " + keep + " نسخه اخیر باقی بماند)؟")) return;
+    var form = new FormData();
+    form.append("keep", keep);
+    fetch("/backup/cleanup", { method: "POST", body: form })
+        .then(r => r.json())
+        .then(data => {
+            showResult(data.deleted + " پشتیبان حذف شد", false);
+            setTimeout(function() { location.reload(); }, 1500);
+        });
+}
+</script>
+
+{% endblock %}

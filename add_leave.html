@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}ثبت مرخصی{% endblock %}
+{% block content %}
+<div class="box formbox">
+    <form method="POST">
+        <label>پرسنل</label>
+        <select name="personnel_id" required>
+            {% for p in personnel_list %}
+            <option value="{{ p.id }}">{{ p.full_name }}</option>
+            {% endfor %}
+        </select>
+        <label>نوع مرخصی</label>
+        <select name="leave_type" required>
+            {% for t in leave_types %}
+            <option value="{{ t }}">{{ t }}</option>
+            {% endfor %}
+        </select>
+        <label>از تاریخ</label>
+        <input type="text" name="start_date" required>
+        <label>تا تاریخ</label>
+        <input type="text" name="end_date" required>
+        <label>ساعتی است؟</label>
+        <select name="is_hourly"><option value="0">خیر</option><option value="1">بله</option></select>
+        <label>دلیل</label>
+        <textarea name="reason"></textarea>
+        <button type="submit" class="btn btn-green">ثبت مرخصی</button>
+    </form>
+</div>
+{% endblock %}

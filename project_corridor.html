@@ -1,0 +1,303 @@
+{% extends "base.html" %}
+{% block title %}محور پروژه{% endblock %}
+{% block content %}
+
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+<div class="box">
+    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap;">
+        <div>
+            <h2 style="margin:0;"><i class="fa-solid fa-route" style="color:#e74c3c;"></i> محور پروژه</h2>
+            <p style="color:#7f8c8d; margin:5px 0;">
+                {% if corridor %}
+                محور فعال: <b>{{ corridor.corridor_name }}</b> — طول: <b>{{ corridor.total_length_km }} km</b>
+                {% else %}
+                هیچ محوری تعریف نشده. با کلیک روی نقشه، نقاط محور را اضافه کنید.
+                {% endif %}
+            </p>
+        </div>
+        {% if corridor %}
+        <div>
+            <form method="POST" action="/project_corridor/delete/{{ corridor.id }}" style="display:inline;" onsubmit="return confirm('محور فعلی حذف شود؟');">
+                <button type="submit" class="btn btn-red"><i class="fa-solid fa-trash"></i> حذف محور</button>
+            </form>
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+<div style="display:grid; grid-template-columns:1fr 350px; gap:15px;">
+
+    <!-- نقشه -->
+    <div class="box" style="padding:0; overflow:hidden;">
+        <div id="map" style="height:600px;"></div>
+    </div>
+
+    <!-- پنل کنترل -->
+    <div>
+        <div class="box">
+            <h3 style="margin-top:0;"><i class="fa-solid fa-layer-group"></i> لایه نقشه</h3>
+            <div style="display:flex; flex-direction:column; gap:6px;">
+                <label><input type="radio" name="baseLayer" value="osm" checked onchange="switchBase(this.value)" style="width:auto;"> 🗺️ OpenStreetMap</label>
+                <label><input type="radio" name="baseLayer" value="esri" onchange="switchBase(this.value)" style="width:auto;"> 🛰️ ESRI Satellite</label>
+                <label><input type="radio" name="baseLayer" value="google_sat" onchange="switchBase(this.value)" style="width:auto;"> 🛰️ Google Satellite</label>
+                <label><input type="radio" name="baseLayer" value="google_hybrid" onchange="switchBase(this.value)" style="width:auto;"> 🌐 Google Hybrid</label>
+                <label><input type="radio" name="baseLayer" value="yandex" onchange="switchBase(this.value)" style="width:auto;"> 🇷🇺 Yandex</label>
+            </div>
+            <hr>
+            <h4>لایه‌های اضافی:</h4>
+            <label><input type="checkbox" id="showZones" checked onchange="toggleLayer('zones', this.checked)" style="width:auto;"> نمایش Zone ها</label>
+        </div>
+
+        <div class="box">
+            <h3 style="margin-top:0;"><i class="fa-solid fa-pen"></i> تعریف محور</h3>
+            <label>نام محور</label>
+            <input type="text" id="corridorName" value="{{ corridor.corridor_name if corridor else 'محور اصلی پروژه' }}">
+
+            <label>توضیحات</label>
+            <input type="text" id="corridorDesc" value="{{ corridor.description if corridor else '' }}">
+
+            <label>عرض محدوده (متر)</label>
+            <input type="number" id="corridorWidth" value="{{ corridor.width_meters if corridor else 200 }}" min="10">
+
+            <label>رنگ</label>
+            <input type="color" id="corridorColor" value="{{ corridor.color if corridor else '#e74c3c' }}">
+
+            <div style="margin-top:12px; padding:10px; background:#eff6ff; border-radius:6px; font-size:12px; color:#1e40af;">
+                💡 <b>راهنما:</b><br>
+                • کلیک روی نقشه = افزودن نقطه<br>
+                • Drag روی نقطه = جابجایی<br>
+                • راست‌کلیک روی نقطه = حذف<br>
+                • Ctrl+Z = حذف آخرین نقطه
+            </div>
+
+            <div style="margin-top:12px;">
+                <b>تعداد نقاط:</b> <span id="pointCount" style="color:#e74c3c; font-size:18px; font-weight:bold;">0</span><br>
+                <b>طول محور:</b> <span id="totalKm" style="color:#0f766e; font-size:18px; font-weight:bold;">0</span> km
+            </div>
+
+            <div style="margin-top:15px; display:flex; gap:6px; flex-wrap:wrap;">
+                <button onclick="clearPath()" class="btn btn-small btn-gray"><i class="fa-solid fa-eraser"></i> پاک کردن</button>
+                <button onclick="savePath()" class="btn btn-green"><i class="fa-solid fa-save"></i> ذخیره محور</button>
+            </div>
+
+            <div id="saveResult" style="margin-top:10px;"></div>
+        </div>
+
+        {% if corridor %}
+        <div class="box">
+            <h3 style="margin-top:0;"><i class="fa-solid fa-calculator"></i> محاسبه کیلومتر GPS</h3>
+            <p style="font-size:12px; color:#64748b;">برای نقاط GPS قدیمی که هنوز کیلومترشان محاسبه نشده</p>
+            <button onclick="updateGps()" class="btn btn-blue"><i class="fa-solid fa-refresh"></i> محاسبه</button>
+            <div id="gpsResult" style="margin-top:10px; font-size:12px;"></div>
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+<script>
+var corridorId = {{ corridor.id if corridor else 'null' }};
+var initialWaypoints = JSON.parse({{ waypoints_json | tojson }});
+var zonesData = {{ zones | tojson }};
+function escHtml(value) {
+    return String(value == null ? '' : value).replace(/[&<>\"']/g, function (c) {
+        return {'&':'&amp;','<':'&lt;','>':'&gt;','\"':'&quot;',"'":'&#39;'}[c];
+    });
+}
+function safeColor(value) {
+    return /^#[0-9a-fA-F]{6}$/.test(String(value || '')) ? value : '#3498db';
+}
+
+// ─── لایه‌های نقشه ───
+var osmLayer = L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+    maxZoom: 19, attribution: '© OpenStreetMap'
+});
+var esriLayer = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
+    maxZoom: 19, attribution: 'ESRI'
+});
+var googleSat = L.tileLayer('https://mt{s}.google.com/vt/lyrs=s&x={x}&y={y}&z={z}', {
+    maxZoom: 20, subdomains: ['0','1','2','3'], attribution: 'Google'
+});
+var googleHybrid = L.tileLayer('https://mt{s}.google.com/vt/lyrs=y&x={x}&y={y}&z={z}', {
+    maxZoom: 20, subdomains: ['0','1','2','3'], attribution: 'Google'
+});
+var yandexLayer = L.tileLayer('https://core-sat.maps.yandex.net/tiles?l=sat&v=3.1055.0&x={x}&y={y}&z={z}', {
+    maxZoom: 19, attribution: 'Yandex'
+});
+
+var baseLayers = {"osm": osmLayer, "esri": esriLayer, "google_sat": googleSat, "google_hybrid": googleHybrid, "yandex": yandexLayer};
+var currentBase = "osm";
+
+// مرکز نقشه: اگر waypoint داریم روی آن، وگرنه ایران
+var mapCenter = [36.5, 49.5];
+if (initialWaypoints.length > 0) {
+    mapCenter = [initialWaypoints[0].lat, initialWaypoints[0].lng];
+}
+
+var map = L.map('map', { layers: [osmLayer], center: mapCenter, zoom: 13 });
+
+function switchBase(name) {
+    for (var k in baseLayers) map.removeLayer(baseLayers[k]);
+    map.addLayer(baseLayers[name]);
+    currentBase = name;
+}
+
+// ─── نقاط و مسیر ───
+var waypoints = initialWaypoints.slice();
+var markers = [];
+var polyline = null;
+var corridorPolygon = null;
+
+function haversine(lat1, lng1, lat2, lng2) {
+    var R = 6371000;
+    var dlat = (lat2 - lat1) * Math.PI / 180;
+    var dlng = (lng2 - lng1) * Math.PI / 180;
+    var a = Math.sin(dlat/2)**2 + Math.cos(lat1*Math.PI/180) * Math.cos(lat2*Math.PI/180) * Math.sin(dlng/2)**2;
+    return R * 2 * Math.asin(Math.sqrt(a));
+}
+
+function calcTotalKm() {
+    var total = 0;
+    for (var i = 1; i < waypoints.length; i++) {
+        total += haversine(waypoints[i-1].lat, waypoints[i-1].lng, waypoints[i].lat, waypoints[i].lng);
+    }
+    return (total / 1000).toFixed(3);
+}
+
+function redraw() {
+    // پاک کردن قبلی
+    markers.forEach(function(m) { map.removeLayer(m); });
+    markers = [];
+    if (polyline) map.removeLayer(polyline);
+    if (corridorPolygon) map.removeLayer(corridorPolygon);
+
+    // مارکرها
+    waypoints.forEach(function(w, idx) {
+        var marker = L.marker([w.lat, w.lng], {
+            draggable: true,
+            icon: L.divIcon({
+                html: '<div style="background:#e74c3c; color:white; border-radius:50%; width:24px; height:24px; text-align:center; line-height:24px; font-weight:bold; box-shadow:0 2px 5px rgba(0,0,0,0.3);">' + (idx+1) + '</div>',
+                iconSize: [24, 24], className: ''
+            })
+        }).addTo(map);
+        marker.bindPopup("نقطه " + (idx+1) + "<br>Lat: " + w.lat.toFixed(5) + "<br>Lng: " + w.lng.toFixed(5));
+        marker.on('dragend', function(e) {
+            waypoints[idx] = { lat: e.target.getLatLng().lat, lng: e.target.getLatLng().lng };
+            redraw();
+        });
+        marker.on('contextmenu', function() {
+            waypoints.splice(idx, 1);
+            redraw();
+        });
+        markers.push(marker);
+    });
+
+    // خط اصلی
+    if (waypoints.length >= 2) {
+        var latlngs = waypoints.map(function(w) { return [w.lat, w.lng]; });
+        var color = document.getElementById("corridorColor").value;
+        var width = parseFloat(document.getElementById("corridorWidth").value) || 200;
+        polyline = L.polyline(latlngs, { color: color, weight: 5, opacity: 0.9 }).addTo(map);
+        // محدوده اطراف (buffer)
+        corridorPolygon = L.polyline(latlngs, {
+            color: color, weight: (width / 5), opacity: 0.15, lineCap: 'round'
+        }).addTo(map);
+    }
+
+    document.getElementById("pointCount").textContent = waypoints.length;
+    document.getElementById("totalKm").textContent = calcTotalKm();
+}
+
+map.on('click', function(e) {
+    waypoints.push({ lat: e.latlng.lat, lng: e.latlng.lng });
+    redraw();
+});
+
+document.addEventListener('keydown', function(e) {
+    if (e.ctrlKey && e.key === 'z' && waypoints.length > 0) {
+        waypoints.pop();
+        redraw();
+    }
+});
+
+// ─── Zones ───
+var zoneLayerGroup = L.layerGroup();
+function drawZones() {
+    zoneLayerGroup.clearLayers();
+    zonesData.forEach(function(z) {
+        if (!z.lat || !z.lng) return;
+        var circle = L.circle([z.lat, z.lng], {
+            radius: z.radius || 50,
+            color: safeColor(z.color), fillColor: safeColor(z.color), fillOpacity: 0.15, weight: 2
+        }).bindPopup("<b>" + escHtml(z.name) + "</b><br>نوع: " + escHtml(z.type));
+        zoneLayerGroup.addLayer(circle);
+    });
+    zoneLayerGroup.addTo(map);
+}
+drawZones();
+
+function toggleLayer(layer, show) {
+    if (layer === 'zones') {
+        if (show) drawZones();
+        else map.removeLayer(zoneLayerGroup);
+    }
+}
+
+// ─── ذخیره ───
+function clearPath() {
+    if (confirm("همه نقاط پاک شود؟")) {
+        waypoints = [];
+        redraw();
+    }
+}
+
+function savePath() {
+    var res = document.getElementById("saveResult");
+    if (waypoints.length < 2) {
+        res.innerHTML = "<div style='color:#b91c1c;'>حداقل ۲ نقطه لازم است</div>";
+        return;
+    }
+    res.innerHTML = "⏳ در حال ذخیره...";
+    fetch("/project_corridor/save", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+            corridor_id: corridorId,
+            corridor_name: document.getElementById("corridorName").value,
+            description: document.getElementById("corridorDesc").value,
+            width_meters: parseFloat(document.getElementById("corridorWidth").value) || 200,
+            color: document.getElementById("corridorColor").value,
+            waypoints: waypoints
+        })
+    })
+    .then(r => r.json())
+    .then(data => {
+        if (data.ok) {
+            corridorId = data.corridor_id;
+            res.innerHTML = "<div style='background:#dcfce7; color:#15803d; padding:8px; border-radius:6px;'>✅ ذخیره شد. طول: " + data.total_km + " km</div>";
+        } else {
+            res.innerHTML = "<div style='background:#fee2e2; color:#b91c1c; padding:8px; border-radius:6px;'>❌ " + data.error + "</div>";
+        }
+    });
+}
+
+function updateGps() {
+    var res = document.getElementById("gpsResult");
+    res.innerHTML = "⏳ در حال محاسبه...";
+    fetch("/project_corridor/update_gps", { method: "POST" })
+    .then(r => r.json())
+    .then(data => {
+        if (data.ok) {
+            res.innerHTML = "<div style='color:#15803d;'>✅ " + data.result.updated + " نقطه به‌روز شد</div>";
+        } else {
+            res.innerHTML = "<div style='color:#b91c1c;'>❌ " + data.error + "</div>";
+        }
+    });
+}
+
+// اجرای اولیه
+redraw();
+</script>
+
+{% endblock %}

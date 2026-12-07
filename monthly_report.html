@@ -1,0 +1,191 @@
+{% extends "base.html" %}
+{% block title %}گزارش {{ report.person.full_name }}{% endblock %}
+{% block content %}
+
+<style>
+/* پرینت فقط جدول */
+@media print {
+    body * { visibility: hidden !important; }
+    #printable-area, #printable-area * { visibility: visible !important; }
+    #printable-area {
+        position: absolute !important;
+        top: 0; right: 0; left: 0;
+        width: 100% !important;
+        padding: 15px !important;
+    }
+    .no-print { display: none !important; }
+    @page { size: A4 landscape; margin: 1cm; }
+    table { font-size: 10pt !important; }
+    th { background: #2c3e50 !important; color: white !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+}
+</style>
+
+<div class="box no-print">
+    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap;">
+        <div>
+            <h2 style="margin:0;"><i class="fa-solid fa-user-clock" style="color:#c471f5;"></i> گزارش کارکرد — {{ report.person.full_name }}</h2>
+            <p style="color:#7f8c8d; margin:5px 0;">
+                کد پرسنلی: {{ report.person.personnel_code }} | سمت: {{ report.person.job_title }}
+                {% if report.pattern %} | الگو: {{ report.pattern.pattern_name }}{% endif %}
+            </p>
+        </div>
+        <div>
+            <a href="/monthly_report/{{ report.person.id }}/excel?year={{ report.year }}&month={{ report.month }}" class="btn btn-green"><i class="fa-solid fa-file-excel"></i> خروجی Excel</a>
+            <button onclick="window.print()" class="btn btn-blue"><i class="fa-solid fa-print"></i> پرینت جدول</button>
+            <a href="/monthly_report" class="btn btn-gray"><i class="fa-solid fa-arrow-right"></i> بازگشت</a>
+        </div>
+    </div>
+    
+    <form method="GET" style="margin-top:15px; display:flex; gap:10px; align-items:end; flex-wrap:wrap;">
+        <div><label>سال</label><select name="year">
+            {% for y in years %}<option value="{{ y }}" {% if y == report.year %}selected{% endif %}>{{ y }}</option>{% endfor %}
+        </select></div>
+        <div><label>ماه</label><select name="month">
+            {% for m in persian_months %}<option value="{{ loop.index }}" {% if loop.index == report.month %}selected{% endif %}>{{ m }}</option>{% endfor %}
+        </select></div>
+        <button type="submit" class="btn btn-blue">نمایش</button>
+    </form>
+</div>
+
+<!-- ═══════ ناحیه قابل پرینت ═══════ -->
+<div id="printable-area">
+
+    <!-- سربرگ پرینت (فقط هنگام پرینت دیده می‌شود) -->
+    <div style="text-align:center; margin-bottom:15px;">
+        <h2 style="margin:0;">گزارش کارکرد ماهانه</h2>
+        <div style="font-size:14px; color:#555; margin-top:5px;">
+            <b>{{ report.person.full_name }}</b> — کد: {{ report.person.personnel_code }} — سمت: {{ report.person.job_title }}
+        </div>
+        <div style="font-size:13px; color:#666; margin-top:3px;">
+            {{ report.month_name }} {{ report.year }}
+            {% if report.pattern %} | الگو: {{ report.pattern.pattern_name }}{% endif %}
+        </div>
+    </div>
+
+    <!-- خلاصه ماه -->
+    <div class="box">
+        <h3 style="margin-top:0;"><i class="fa-solid fa-chart-pie"></i> خلاصه {{ report.month_name }} {{ report.year }}</h3>
+        <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(140px, 1fr)); gap:10px;">
+            <div style="background:#e0f2fe; padding:10px; border-radius:8px; text-align:center;"><div style="font-size:11px; color:#0369a1;">روز کاری ماه</div><div style="font-size:20px; font-weight:bold;">{{ report.summary.work_days }}</div></div>
+            <div style="background:#dcfce7; padding:10px; border-radius:8px; text-align:center;"><div style="font-size:11px; color:#15803d;">حاضر</div><div style="font-size:20px; font-weight:bold;">{{ report.summary.present_days }}</div></div>
+            <div style="background:#fee2e2; padding:10px; border-radius:8px; text-align:center;"><div style="font-size:11px; color:#b91c1c;">غایب</div><div style="font-size:20px; font-weight:bold;">{{ report.summary.absent_days }}</div></div>
+            <div style="background:#cffafe; padding:10px; border-radius:8px; text-align:center;"><div style="font-size:11px; color:#0891b2;">مرخصی</div><div style="font-size:20px; font-weight:bold;">{{ report.summary.leave_days }}</div></div>
+            <div style="background:#fef3c7; padding:10px; border-radius:8px; text-align:center;"><div style="font-size:11px; color:#b45309;">ناقص</div><div style="font-size:20px; font-weight:bold;">{{ report.summary.incomplete_days }}</div></div>
+            <div style="background:#dbeafe; padding:10px; border-radius:8px; text-align:center;"><div style="font-size:11px; color:#2563eb;">اصلاح شده</div><div style="font-size:20px; font-weight:bold;">{{ report.summary.adjusted_days }}</div></div>
+            <div style="background:#f3e8ff; padding:10px; border-radius:8px; text-align:center;"><div style="font-size:11px; color:#7c3aed;">تعطیل</div><div style="font-size:20px; font-weight:bold;">{{ report.summary.holiday_days }}</div></div>
+        </div>
+        <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(170px, 1fr)); gap:10px; margin-top:10px;">
+            <div style="background:#e0e7ff; padding:10px; border-radius:8px; text-align:center;"><div style="font-size:11px; color:#4338ca;">کل کارکرد خالص</div><div style="font-size:16px; font-weight:bold;">{{ report.summary.net_hm }}</div></div>
+            <div style="background:#fed7aa; padding:10px; border-radius:8px; text-align:center;"><div style="font-size:11px; color:#c2410c;">کل کسر وعده‌ها</div><div style="font-size:16px; font-weight:bold;">{{ report.summary.breaks_hm }}</div></div>
+            <div style="background:#ccfbf1; padding:10px; border-radius:8px; text-align:center;"><div style="font-size:11px; color:#0f766e;">کل اضافه‌کاری</div><div style="font-size:16px; font-weight:bold;">{{ report.summary.overtime_hm }}</div></div>
+            <div style="background:#fce7f3; padding:10px; border-radius:8px; text-align:center;"><div style="font-size:11px; color:#be185d;">کل تأخیر</div><div style="font-size:16px; font-weight:bold;">{{ report.summary.late_hm }}</div></div>
+            <div style="background:#ffedd5; padding:10px; border-radius:8px; text-align:center;"><div style="font-size:11px; color:#ea580c;">کل تعجیل</div><div style="font-size:16px; font-weight:bold;">{{ report.summary.early_hm }}</div></div>
+        </div>
+    </div>
+
+    <!-- جدول تفصیلی -->
+    <div class="box">
+        <h3 style="margin-top:0;"><i class="fa-solid fa-table"></i> جدول تفصیلی روزانه</h3>
+        <div style="overflow-x:auto;">
+        <table style="width:100%; border-collapse:collapse;">
+            <tr style="background:#2c3e50; color:white;">
+                <th style="padding:8px;">روز</th>
+                <th style="padding:8px;">تاریخ</th>
+                <th style="padding:8px;">روز هفته</th>
+                <th style="padding:8px;">وضعیت</th>
+                <th style="padding:8px;">ورود</th>
+                <th style="padding:8px;">خروج</th>
+                <th style="padding:8px;">کارکرد ناخالص</th>
+                <th style="padding:8px;">کسر وعده‌ها</th>
+                <th style="padding:8px;">کارکرد خالص</th>
+                <th style="padding:8px;">اضافه‌کاری</th>
+                <th style="padding:8px;">تأخیر</th>
+                <th style="padding:8px;">تعجیل</th>
+                <th style="padding:8px;" class="no-print">اصلاح</th>
+            </tr>
+            {% for r in report.rows %}
+            <tr style="background:{% if loop.index % 2 == 0 %}#f8fafc{% else %}white{% endif %};">
+                <td style="padding:8px; text-align:center;">{{ r.day }}</td>
+                <td style="padding:8px; text-align:center;">{{ r.date }}</td>
+                <td style="padding:8px; text-align:center;">{{ r.day_name }}</td>
+                <td style="padding:8px; text-align:center;">
+                    <span style="background:{{ r.status_color }}; color:white; padding:3px 8px; border-radius:10px; font-size:11px;">{{ r.status }}</span>
+                    {% if r.is_adjusted %}
+                    <div style="margin-top:4px;">
+                        <span style="background:#dbeafe; color:#1e40af; padding:2px 6px; border-radius:6px; font-size:10px; border:1px solid #93c5fd;" title="اصلاح توسط: {{ r.adjusted_by }}&#10;{{ r.adjustment_note }}">
+                            <i class="fa-solid fa-user-shield"></i> اصلاح مدیریت
+                        </span>
+                    </div>
+                    {% endif %}
+                </td>
+                <td style="padding:8px; text-align:center;">{{ r.start_time }}</td>
+                <td style="padding:8px; text-align:center;">{{ r.end_time }}</td>
+                <td style="padding:8px; text-align:center; color:#64748b;">{{ r.raw }}</td>
+                <td style="padding:8px; text-align:center; color:#ea580c;" title="{{ r.breaks_detail or '' }}">{{ r.breaks }}</td>
+                <td style="padding:8px; text-align:center; font-weight:bold;">{{ r.net }}</td>
+                <td style="padding:8px; text-align:center; color:#0f766e; font-weight:bold;">{{ r.overtime }}</td>
+                <td style="padding:8px; text-align:center; color:#be185d;">{{ r.late }}</td>
+                <td style="padding:8px; text-align:center; color:#c2410c;">{{ r.early }}</td>
+                <td style="padding:8px; text-align:center;" class="no-print">
+                    <button onclick="showAdjust('{{ r.date }}', '{{ r.start_time }}', '{{ r.end_time }}', {% if r.is_adjusted %}true{% else %}false{% endif %})" class="btn btn-small btn-orange"><i class="fa-solid fa-pen"></i></button>
+                </td>
+            </tr>
+            {% endfor %}
+        </table>
+        </div>
+    </div>
+
+    <!-- امضاها (فقط در پرینت) -->
+    <div style="display:none; margin-top:40px; justify-content:space-around; text-align:center; font-size:12px;" id="signature-area">
+        <div>مدیر پروژه<br><br>__________________</div>
+        <div>حسابداری<br><br>__________________</div>
+        <div>پرسنل<br><br>__________________</div>
+    </div>
+
+</div>
+
+<!-- Modal اصلاح -->
+<div id="adjustModal" class="no-print" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.5); z-index:9999; justify-content:center; align-items:center;">
+    <div style="background:white; padding:25px; border-radius:12px; width:400px;">
+        <h3 style="margin-top:0;">اصلاح دستی روز <span id="adjustDate"></span></h3>
+        <div id="alreadyAdjusted" style="display:none; background:#fef3c7; color:#92400e; padding:8px; border-radius:6px; font-size:12px; margin-bottom:10px;">
+            <i class="fa-solid fa-triangle-exclamation"></i> این روز قبلاً اصلاح شده است. ارسال مجدد اصلاح قبلی را بازنویسی می‌کند.
+        </div>
+        <form method="POST" action="/monthly_report/adjust/{{ report.person.id }}">
+            <input type="hidden" name="date" id="fDate">
+            <input type="hidden" name="year" value="{{ report.year }}">
+            <input type="hidden" name="month" value="{{ report.month }}">
+            <label>ورود اصلاح شده</label>
+            <input type="text" name="adjusted_start" id="fStart" placeholder="07:30">
+            <label>خروج اصلاح شده</label>
+            <input type="text" name="adjusted_end" id="fEnd" placeholder="17:30">
+            <label>توضیح (دلیل اصلاح)</label>
+            <textarea name="note" rows="2" placeholder="مثال: تک‌تردد صبحگاهی، خروج در نگهبانی ثبت نشد"></textarea>
+            <br><br>
+            <button type="submit" class="btn btn-green">ذخیره اصلاح</button>
+            <button type="button" onclick="closeAdjust()" class="btn btn-gray">انصراف</button>
+        </form>
+    </div>
+</div>
+
+<script>
+function showAdjust(date, s, e, alreadyAdjusted) {
+    document.getElementById("adjustDate").textContent = date;
+    document.getElementById("fDate").value = date;
+    document.getElementById("fStart").value = s === "-" ? "" : s;
+    document.getElementById("fEnd").value = e === "-" ? "" : e;
+    document.getElementById("alreadyAdjusted").style.display = alreadyAdjusted ? "block" : "none";
+    document.getElementById("adjustModal").style.display = "flex";
+}
+function closeAdjust() { document.getElementById("adjustModal").style.display = "none"; }
+
+// نمایش امضاها هنگام پرینت
+window.addEventListener('beforeprint', function() {
+    document.getElementById('signature-area').style.display = 'flex';
+});
+window.addEventListener('afterprint', function() {
+    document.getElementById('signature-area').style.display = 'none';
+});
+</script>
+
+{% endblock %}

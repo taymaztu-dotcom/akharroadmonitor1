@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <title>سامانه پایش عملکرد</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+    <div class="header">
+        <h1>سامانه پایش عملکرد ماشین آلات</h1>
+    </div>
+
+    <div class="content">
+        <div class="box">
+            <h2>لیست ماشین آلات پروژه</h2>
+
+            <div class="link-row">
+                <a href="/add_machine_form" class="btn">افزودن ماشین جدید</a>
+                <a href="/add_worklog_form">ثبت ساعت کار ماشین</a>
+                <a href="/report">گزارش کارکرد ماشین</a>
+                <a href="/personnel">لیست پرسنل</a>
+                <a href="/add_personnel_attendance_form">ثبت تردد پرسنل</a>
+                <a href="/personnel_attendance">گزارش تردد پرسنل</a>
+            </div>
+
+            <table>
+                <tr>
+                    <th>کد دستگاه</th>
+                    <th>نام</th>
+                    <th>نوع</th>
+                    <th>پلاک</th>
+                    <th>راننده</th>
+                    <th>کد GPS</th>
+                    <th>نوع GPS</th>
+                    <th>تاریخ ساخت</th>
+                    <th>سریال دستگاه</th>
+                    <th>وضعیت استقرار</th>
+                    <th>وضعیت فعالیت</th>
+                </tr>
+                {% for machine in machines %}
+                <tr>
+                    <td>{{ machine.code }}</td>
+                    <td>{{ machine.name }}</td>
+                    <td>{{ machine.type }}</td>
+                    <td>{{ machine.plate }}</td>
+                    <td>{{ machine.driver }}</td>
+                    <td>{{ machine.gps_code }}</td>
+                    <td>{{ machine.gps_type }}</td>
+                    <td>{{ machine.manufacture_date }}</td>
+                    <td>{{ machine.serial_number }}</td>
+                    <td>{{ machine.operation_status }}</td>
+                    <td>{{ machine.active_status }}</td>
+                </tr>
+                {% endfor %}
+            </table>
+        </div>
+    </div>
+
+</body>
+</html>

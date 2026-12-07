@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% block title %}لاگ تغییرات{% endblock %}
+{% block content %}
+
+<div class="box">
+    <h2 style="margin-top:0;"><i class="fa-solid fa-clipboard-list" style="color:#834d9b;"></i> لاگ تغییرات سیستم (Audit Log)</h2>
+    <p style="color:#7f8c8d;">ردپای همه تغییرات در سیستم — فقط قابل مشاهده (بدون حذف)</p>
+
+    {% if logs %}
+    <div style="overflow-x:auto;">
+    <table style="width:100%; border-collapse:collapse;">
+        <tr style="background:#2c3e50; color:white;">
+            <th style="padding:8px;">زمان</th>
+            <th style="padding:8px;">کاربر</th>
+            <th style="padding:8px;">نوع</th>
+            <th style="padding:8px;">شناسه</th>
+            <th style="padding:8px;">عمل</th>
+            <th style="padding:8px;">فیلد</th>
+            <th style="padding:8px;">مقدار قبلی</th>
+            <th style="padding:8px;">مقدار جدید</th>
+            <th style="padding:8px;">دلیل</th>
+            <th style="padding:8px;">IP</th>
+        </tr>
+        {% for l in logs %}
+        <tr style="background:{% if loop.index % 2 == 0 %}#f8fafc{% else %}white{% endif %};">
+            <td style="padding:6px; font-size:11px;">{{ l.created_at }}</td>
+            <td style="padding:6px;"><b>{{ l.user_username }}</b></td>
+            <td style="padding:6px;"><span style="background:#e0e7ff; color:#4338ca; padding:2px 6px; border-radius:6px; font-size:11px;">{{ l.entity_type }}</span></td>
+            <td style="padding:6px;">{{ l.entity_id or '-' }}</td>
+            <td style="padding:6px;">
+                {% if l.action == 'حذف' %}<span style="color:#b91c1c;">{{ l.action }}</span>
+                {% elif l.action == 'افزودن' %}<span style="color:#15803d;">{{ l.action }}</span>
+                {% else %}<span style="color:#2563eb;">{{ l.action }}</span>{% endif %}
+            </td>
+            <td style="padding:6px; font-size:11px;">{{ l.field_name or '-' }}</td>
+            <td style="padding:6px; font-size:11px; color:#64748b;">{{ l.old_value or '-' }}</td>
+            <td style="padding:6px; font-size:11px; color:#15803d;">{{ l.new_value or '-' }}</td>
+            <td style="padding:6px; font-size:11px;">{{ l.reason or '-' }}</td>
+            <td style="padding:6px; font-size:10px; color:#94a3b8;">{{ l.ip_address or '-' }}</td>
+        </tr>
+        {% endfor %}
+    </table>
+    </div>
+    {% else %}
+    <div style="text-align:center; padding:40px; color:#94a3b8;">هنوز لاگی ثبت نشده</div>
+    {% endif %}
+</div>
+
+{% endblock %}

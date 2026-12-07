@@ -1,0 +1,82 @@
+{% extends "base.html" %}
+{% block title %}لیست پرسنل{% endblock %}
+{% block content %}
+
+<div class="card" style="margin-bottom:16px; border-right:4px solid #16a34a;">
+    <form action="/personnel/import_excel" method="POST" enctype="multipart/form-data" style="display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
+        <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+        <strong>📥 ورود گروهی پرسنل از اکسل (.xlsx):</strong>
+        <input type="file" name="excel_file" accept=".xlsx" required>
+        <button type="submit" class="btn btn-green">آپلود و ثبت</button>
+    </form>
+</div>
+
+
+<div class="box">
+    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap;">
+        <div>
+            <h2 style="margin:0;"><i class="fa-solid fa-users-gear" style="color:#11998e;"></i> لیست پرسنل</h2>
+            <p style="color:#7f8c8d; margin:5px 0;">مجموع: {{ personnel_list|length }} نفر</p>
+        </div>
+        <a href="/add_personnel_form" class="btn btn-green"><i class="fa-solid fa-user-plus"></i> افزودن پرسنل</a>
+    </div>
+</div>
+
+<div class="box">
+    {% if personnel_list %}
+    <div style="overflow-x:auto;">
+    <table style="width:100%; border-collapse:collapse;">
+        <tr style="background:#2c3e50; color:white;">
+            <th style="padding:10px;">کد پرسنلی</th>
+            <th style="padding:10px;">نام</th>
+            <th style="padding:10px;">سمت</th>
+            <th style="padding:10px;">شناسه ZK</th>
+            <th style="padding:10px;">تلفن</th>
+            <th style="padding:10px;">الگوی کاری</th>
+            <th style="padding:10px;">وضعیت</th>
+            <th style="padding:10px;">عملیات</th>
+        </tr>
+        {% for p in personnel_list %}
+        <tr style="background:{% if loop.index % 2 == 0 %}#f8fafc{% else %}white{% endif %};">
+            <td style="padding:8px;">
+                <code style="background:#e0e7ff; color:#4338ca; padding:2px 8px; border-radius:6px; font-size:12px;">{{ p.personnel_code }}</code>
+            </td>
+            <td style="padding:8px; font-weight:bold;">{{ p.full_name }}</td>
+            <td style="padding:8px;">
+                <span style="background:#fef3c7; color:#b45309; padding:2px 8px; border-radius:6px; font-size:11px;">{{ p.job_title }}</span>
+            </td>
+            <td style="padding:8px; text-align:center; font-family:monospace;">{{ p.device_user_id or '-' }}</td>
+            <td style="padding:8px; direction:ltr; font-size:12px;">{{ p.phone_number or '-' }}</td>
+            <td style="padding:8px;">
+                {% if p.pattern_name %}
+                <span style="background:#e0f2fe; color:#0369a1; padding:2px 8px; border-radius:6px; font-size:11px;">{{ p.pattern_name }}</span>
+                {% else %}
+                <span style="color:#94a3b8; font-size:11px;">پیش‌فرض پروژه</span>
+                {% endif %}
+            </td>
+            <td style="padding:8px;">
+                {% if p.status == 'فعال' %}
+                <span style="background:#dcfce7; color:#15803d; padding:3px 10px; border-radius:12px; font-size:11px;">✓ فعال</span>
+                {% else %}
+                <span style="background:#fee2e2; color:#b91c1c; padding:3px 10px; border-radius:12px; font-size:11px;">✗ غیرفعال</span>
+                {% endif %}
+            </td>
+            <td style="padding:8px;">
+                <a href="/edit_personnel/{{ p.id }}" class="btn btn-small btn-blue" title="ویرایش"><i class="fa-solid fa-pen"></i></a>
+                <a href="/monthly_report/{{ p.id }}" class="btn btn-small btn-purple" title="گزارش کارکرد"><i class="fa-solid fa-chart-line"></i></a>
+                <form method="POST" action="/delete_personnel/{{ p.id }}" style="display:inline;" onsubmit="return confirm('حذف این پرسنل؟')"><button type="submit" class="btn btn-small btn-red"><i class="fa-solid fa-trash"></i></button></form>
+            </td>
+        </tr>
+        {% endfor %}
+    </table>
+    </div>
+    {% else %}
+    <div style="text-align:center; padding:40px; color:#94a3b8;">
+        <div style="font-size:48px;"><i class="fa-solid fa-users-gear"></i></div>
+        <div style="margin-top:10px; font-size:16px;">هنوز پرسنلی ثبت نشده است</div>
+        <a href="/add_personnel_form" class="btn btn-green" style="margin-top:15px;"><i class="fa-solid fa-user-plus"></i> افزودن اولین پرسنل</a>
+    </div>
+    {% endif %}
+</div>
+
+{% endblock %}

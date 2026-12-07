@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}تعطیلات{% endblock %}
+{% block content %}
+<div class="box">
+    <h2>تعطیلات سال {{ selected_year }}</h2>
+    <form method="POST">
+        <input type="hidden" name="action" value="add">
+        <label>تاریخ شمسی</label>
+        <input type="text" name="holiday_date" placeholder="1405/01/01" required>
+        <label>نام مناسبت</label>
+        <input type="text" name="holiday_name" required>
+        <button type="submit" class="btn btn-green">افزودن تعطیلی</button>
+    </form>
+    <table>
+        <tr><th>تاریخ</th><th>نام</th><th>منبع</th><th>عملیات</th></tr>
+        {% for h in holidays %}
+        <tr>
+            <td>{{ h.holiday_date }}</td>
+            <td>{{ h.holiday_name }}</td>
+            <td>{{ h.source }}</td>
+            <td><form method="POST" action="/holidays/delete/{{ h.id }}" style="display:inline;"><button type="submit" class="btn btn-small btn-red" onclick="return confirm('حذف شود؟')">حذف</button></form></td>
+        </tr>
+        {% endfor %}
+    </table>
+</div>
+{% endblock %}

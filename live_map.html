@@ -1,0 +1,185 @@
+{% extends "base.html" %}
+{% block title %}نقشه زنده{% endblock %}
+{% block content %}
+
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+<div class="box">
+    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap;">
+        <div>
+            <h2 style="margin:0;"><i class="fa-solid fa-map" style="color:#16a085;"></i> نقشه زنده کارگاه</h2>
+            <p style="color:#7f8c8d; margin:5px 0;">
+                {% if corridor %}
+                محور: <b>{{ corridor.corridor_name }}</b> — طول: {{ corridor.total_length_km }} km
+                {% endif %}
+            </p>
+        </div>
+        <div style="font-size:13px; color:#64748b;">
+            به‌روزرسانی: <span id="update-time">-</span>
+        </div>
+    </div>
+</div>
+
+<div style="display:grid; grid-template-columns:1fr 320px; gap:15px;">
+
+    <div class="box" style="padding:0; overflow:hidden;">
+        <div id="map" style="height:650px;"></div>
+    </div>
+
+    <div>
+        <div class="box">
+            <h3 style="margin-top:0;"><i class="fa-solid fa-layer-group"></i> لایه نقشه</h3>
+            <div style="display:flex; flex-direction:column; gap:6px; font-size:13px;">
+                <label><input type="radio" name="base" value="osm" checked onchange="switchBase(this.value)" style="width:auto;"> 🗺️ OpenStreetMap</label>
+                <label><input type="radio" name="base" value="esri" onchange="switchBase(this.value)" style="width:auto;"> 🛰️ ESRI Satellite</label>
+                <label><input type="radio" name="base" value="google_sat" onchange="switchBase(this.value)" style="width:auto;"> 🛰️ Google Satellite</label>
+                <label><input type="radio" name="base" value="google_hybrid" onchange="switchBase(this.value)" style="width:auto;"> 🌐 Google Hybrid</label>
+                <label><input type="radio" name="base" value="yandex" onchange="switchBase(this.value)" style="width:auto;"> 🇷🇺 Yandex</label>
+            </div>
+            <hr>
+            <div style="display:flex; flex-direction:column; gap:6px; font-size:13px;">
+                <label><input type="checkbox" id="chkCorridor" checked onchange="toggleLayer('corridor', this.checked)" style="width:auto;"> ✅ محور پروژه</label>
+                <label><input type="checkbox" id="chkZones" checked onchange="toggleLayer('zones', this.checked)" style="width:auto;"> ✅ محدوده‌ها</label>
+                <label><input type="checkbox" id="chkMachines" checked onchange="toggleLayer('machines', this.checked)" style="width:auto;"> ✅ ماشین‌آلات</label>
+                <label><input type="checkbox" id="chkKm" checked onchange="toggleLayer('km', this.checked)" style="width:auto;"> ✅ کیلومترشمار</label>
+            </div>
+        </div>
+
+        <div class="box">
+            <h3 style="margin-top:0;"><i class="fa-solid fa-truck"></i> ماشین‌آلات فعال</h3>
+            <div id="machineList" style="max-height:400px; overflow-y:auto;"></div>
+        </div>
+    </div>
+</div>
+
+<script>
+var corridor = {{ 1 if corridor else 0 }};
+var waypointsData = JSON.parse({{ waypoints_json | tojson }});
+var zonesData = JSON.parse({{ zones_json | tojson }});
+var machinesData = JSON.parse({{ machines_json | tojson }});
+function escHtml(value) {
+    return String(value == null ? '' : value).replace(/[&<>\"']/g, function (c) {
+        return {'&':'&amp;','<':'&lt;','>':'&gt;','\"':'&quot;',"'":'&#39;'}[c];
+    });
+}
+function safeColor(value) {
+    return /^#[0-9a-fA-F]{6}$/.test(String(value || '')) ? value : '#3498db';
+}
+
+// لایه‌ها
+var osmLayer = L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '© OSM' });
+var esriLayer = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', { maxZoom: 19, attribution: 'ESRI' });
+var googleSat = L.tileLayer('https://mt{s}.google.com/vt/lyrs=s&x={x}&y={y}&z={z}', { maxZoom: 20, subdomains: ['0','1','2','3'], attribution: 'Google' });
+var googleHybrid = L.tileLayer('https://mt{s}.google.com/vt/lyrs=y&x={x}&y={y}&z={z}', { maxZoom: 20, subdomains: ['0','1','2','3'], attribution: 'Google' });
+var yandexLayer = L.tileLayer('https://core-sat.maps.yandex.net/tiles?l=sat&v=3.1055.0&x={x}&y={y}&z={z}', { maxZoom: 19, attribution: 'Yandex' });
+var baseLayers = {"osm": osmLayer, "esri": esriLayer, "google_sat": googleSat, "google_hybrid": googleHybrid, "yandex": yandexLayer};
+
+var mapCenter = [36.5, 49.5];
+if (waypointsData.length > 0) mapCenter = [waypointsData[0].lat, waypointsData[0].lng];
+else if (machinesData.length > 0) mapCenter = [machinesData[0].lat, machinesData[0].lng];
+
+var map = L.map('map', { layers: [osmLayer], center: mapCenter, zoom: 13 });
+
+function switchBase(name) {
+    for (var k in baseLayers) map.removeLayer(baseLayers[k]);
+    map.addLayer(baseLayers[name]);
+}
+
+// ─── محور پروژه ───
+var corridorGroup = L.layerGroup();
+if (waypointsData.length >= 2) {
+    var latlngs = waypointsData.map(function(w) { return [w.lat, w.lng]; });
+    L.polyline(latlngs, { color: '#e74c3c', weight: 5, opacity: 0.9 }).addTo(corridorGroup);
+}
+corridorGroup.addTo(map);
+
+// ─── کیلومترشمار ───
+var kmGroup = L.layerGroup();
+waypointsData.forEach(function(w, i) {
+    if (i % 1 === 0) {  // هر waypoint یک km marker
+        var km = w.km !== null && w.km !== undefined ? w.km : 0;
+        var kmInt = Math.floor(km);
+        var m = Math.round((km - kmInt) * 1000);
+        var label = kmInt + "+" + String(m).padStart(3, "0");
+        L.marker([w.lat, w.lng], {
+            icon: L.divIcon({
+                html: '<div style="background:white; border:2px solid #e74c3c; color:#e74c3c; padding:2px 6px; border-radius:4px; font-size:10px; font-weight:bold; white-space:nowrap;">km ' + label + '</div>',
+                iconSize: [50, 20], className: ''
+            })
+        }).addTo(kmGroup);
+    }
+});
+kmGroup.addTo(map);
+
+// ─── Zone ها ───
+var zonesGroup = L.layerGroup();
+zonesData.forEach(function(z) {
+    if (!z.lat || !z.lng) return;
+    var zoneColor = safeColor(z.color);
+    L.circle([z.lat, z.lng], {
+        radius: z.radius || 50, color: zoneColor, fillColor: zoneColor, fillOpacity: 0.2, weight: 2
+    }).bindPopup("<b>" + escHtml(z.name) + "</b><br>نوع: " + escHtml(z.type)).addTo(zonesGroup);
+});
+zonesGroup.addTo(map);
+
+// ─── ماشین‌ها ───
+var machinesGroup = L.layerGroup();
+function drawMachines(data) {
+    machinesGroup.clearLayers();
+    var listHtml = "";
+    data.forEach(function(m) {
+        if (!m.lat || !m.lng) return;
+        var color = m.in_corridor ? '#16a34a' : '#f59e0b';
+        var icon = m.type && m.type.indexOf('مستقر') >= 0 ? '🚜' : '🚛';
+        L.marker([m.lat, m.lng], {
+            icon: L.divIcon({
+                html: '<div style="background:' + safeColor(color) + '; color:white; padding:4px 8px; border-radius:20px; font-size:14px; box-shadow:0 3px 8px rgba(0,0,0,0.3); white-space:nowrap;">' + icon + ' ' + escHtml(m.name) + '</div>',
+                iconSize: [80, 24], className: ''
+            })
+        }).bindPopup("<b>" + escHtml(m.name) + "</b><br>" +
+                     "کد: " + escHtml(m.code) + "<br>" +
+                     "نوع: " + escHtml(m.type || '-') + "<br>" +
+                     "کیلومتر: <b style='color:#e74c3c;'>km " + escHtml(m.km) + "</b><br>" +
+                     "در محور: " + (m.in_corridor ? '✅ بله' : '❌ خارج'))
+        .addTo(machinesGroup);
+
+        listHtml += '<div style="background:white; padding:8px; border-radius:6px; margin-bottom:6px; border-right:4px solid ' + color + '; font-size:12px;">' +
+                    '<b>' + escHtml(m.name) + '</b><br>' +
+                    '<span style="color:#64748b;">km <b style="color:#e74c3c;">' + escHtml(m.km) + '</b></span> · ' +
+                    (m.in_corridor ? '<span style="color:#15803d;">در محور</span>' : '<span style="color:#f59e0b;">خارج</span>') +
+                    '</div>';
+    });
+    document.getElementById("machineList").innerHTML = listHtml || '<div style="color:#94a3b8; text-align:center; padding:20px;">ماشینی نیست</div>';
+    machinesGroup.addTo(map);
+}
+drawMachines(machinesData);
+
+function toggleLayer(layer, show) {
+    var groups = { corridor: corridorGroup, zones: zonesGroup, machines: machinesGroup, km: kmGroup };
+    var g = groups[layer];
+    if (!g) return;
+    if (show) g.addTo(map); else map.removeLayer(g);
+}
+
+// ─── به‌روزرسانی زنده ───
+function updateNow() {
+    fetch("/api/corridor_status")
+    .then(r => r.json())
+    .then(data => {
+        var filtered = data.filter(function(m) { return m.lat && m.lng; }).map(function(m) {
+            return {
+                id: m.id, code: m.code, name: m.name, type: m.operational_type,
+                lat: m.lat, lng: m.lng,
+                km: m.km_formatted || '-', in_corridor: m.in_corridor
+            };
+        });
+        drawMachines(filtered);
+        document.getElementById("update-time").textContent = new Date().toLocaleTimeString("fa-IR");
+    });
+}
+document.getElementById("update-time").textContent = new Date().toLocaleTimeString("fa-IR");
+setInterval(updateNow, 30000);  // هر ۳۰ ثانیه
+</script>
+
+{% endblock %}

@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% block title %}استثناها{% endblock %}
+{% block content %}
+
+<div class="box">
+    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap;">
+        <div>
+            <h2 style="margin:0;"><i class="fa-solid fa-triangle-exclamation" style="color:#eb3349;"></i> استثناها و دلایل توقف</h2>
+            <p style="color:#7f8c8d; margin:5px 0;">خرابی، سوخت‌گیری، بارندگی، مأموریت و دلایل عدم فعالیت</p>
+        </div>
+        <a href="/exceptions/add" class="btn btn-green"><i class="fa-solid fa-plus"></i> ثبت استثنای جدید</a>
+    </div>
+
+    {% if exceptions %}
+    <div style="overflow-x:auto; margin-top:15px;">
+    <table style="width:100%; border-collapse:collapse;">
+        <tr style="background:#2c3e50; color:white;">
+            <th style="padding:10px;">نوع</th>
+            <th style="padding:10px;">موضوع</th>
+            <th style="padding:10px;">شروع</th>
+            <th style="padding:10px;">پایان</th>
+            <th style="padding:10px;">توضیح</th>
+            <th style="padding:10px;">وضعیت</th>
+            <th style="padding:10px;">ثبت‌کننده</th>
+            <th style="padding:10px;">عملیات</th>
+        </tr>
+        {% for e in exceptions %}
+        <tr style="background:{% if loop.index % 2 == 0 %}#f8fafc{% else %}white{% endif %};">
+            <td style="padding:8px;"><span style="background:#fef3c7; color:#b45309; padding:3px 8px; border-radius:8px; font-size:12px;">{{ e.exception_type }}</span></td>
+            <td style="padding:8px;">{{ e.subject_type }}: <b>{{ e.subject_name or '-' }}</b></td>
+            <td style="padding:8px;">{{ e.start_datetime }}</td>
+            <td style="padding:8px;">{{ e.end_datetime or '-' }}</td>
+            <td style="padding:8px; max-width:250px; font-size:12px;">{{ e.description or '-' }}</td>
+            <td style="padding:8px; text-align:center;">
+                {% if e.status == 'تایید شده' %}
+                <span style="background:#dcfce7; color:#15803d; padding:2px 8px; border-radius:8px; font-size:11px;">✓ {{ e.status }}</span>
+                {% else %}
+                <span style="background:#fee2e2; color:#b91c1c; padding:2px 8px; border-radius:8px; font-size:11px;">{{ e.status }}</span>
+                {% endif %}
+            </td>
+            <td style="padding:8px; font-size:11px; color:#64748b;">{{ e.created_by }}</td>
+            <td style="padding:8px; text-align:center;">
+                <form method="POST" action="/exceptions/delete/{{ e.id }}" style="display:inline;" onsubmit="return confirm('حذف شود؟')"><button type="submit" class="btn btn-small btn-red"><i class="fa-solid fa-trash"></i></button></form>
+            </td>
+        </tr>
+        {% endfor %}
+    </table>
+    </div>
+    {% else %}
+    <div style="text-align:center; padding:40px; color:#94a3b8;">
+        <div style="font-size:48px;"><i class="fa-solid fa-clipboard-list"></i></div>
+        <div style="margin-top:10px;">هنوز استثنایی ثبت نشده است</div>
+    </div>
+    {% endif %}
+</div>
+
+{% endblock %}

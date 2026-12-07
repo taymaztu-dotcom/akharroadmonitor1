@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+{% block title %}تنظیمات تحلیل{% endblock %}
+{% block content %}
+
+<div class="box">
+    <h2 style="margin-top:0;"><i class="fa-solid fa-sliders" style="color:#834d9b;"></i> تنظیمات آستانه‌های تحلیل</h2>
+    <p style="color:#7f8c8d;">این مقادیر تعیین می‌کنند سیستم چطور توقف، جبهه کار و سرویس را تشخیص دهد</p>
+</div>
+
+<form method="POST">
+
+<div class="box" style="background:linear-gradient(135deg,#e0f2fe,#f0f9ff); border-right:4px solid #0284c7;">
+    <h3 style="margin-top:0; color:#0369a1;">⏸ توقف‌ها</h3>
+    <div style="display:grid; grid-template-columns:1fr 1fr; gap:15px;">
+        <div>
+            <label>حد سرعت توقف (km/h)</label>
+            <input type="number" name="stop_speed_threshold" value="{{ (settings.stop_speed_threshold if settings else 3) or 3 }}" min="0">
+            <div style="font-size:11px; color:#94a3b8;">سرعت زیر این مقدار = توقف</div>
+        </div>
+        <div>
+            <label>حداقل مدت توقف (دقیقه)</label>
+            <input type="number" name="stop_min_duration_minutes" value="{{ (settings.stop_min_duration_minutes if settings else 3) or 3 }}" min="1">
+            <div style="font-size:11px; color:#94a3b8;">توقف کوتاه‌تر ثبت نمی‌شود</div>
+        </div>
+        <div>
+            <label>آستانه توقف طولانی (دقیقه)</label>
+            <input type="number" name="long_stop_threshold_minutes" value="{{ (settings.long_stop_threshold_minutes if settings else 15) or 15 }}" min="1">
+        </div>
+        <div>
+            <label>آستانه توقف مشکوک (دقیقه)</label>
+            <input type="number" name="suspicious_stop_threshold_minutes" value="{{ (settings.suspicious_stop_threshold_minutes if settings else 30) or 30 }}" min="1">
+        </div>
+    </div>
+</div>
+
+<div class="box" style="background:linear-gradient(135deg,#f3e8ff,#faf5ff); border-right:4px solid #8b5cf6;">
+    <h3 style="margin-top:0; color:#7c3aed;">🎯 کاندید جبهه کار</h3>
+    <div style="display:grid; grid-template-columns:1fr 1fr; gap:15px;">
+        <div>
+            <label>حداقل مدت حضور (دقیقه)</label>
+            <input type="number" name="work_front_min_duration_minutes" value="{{ (settings.work_front_min_duration_minutes if settings else 15) or 15 }}" min="5">
+        </div>
+        <div>
+            <label>شعاع Cluster (متر)</label>
+            <input type="number" name="work_front_cluster_radius_meters" value="{{ (settings.work_front_cluster_radius_meters if settings else 100) or 100 }}" min="10">
+            <div style="font-size:11px; color:#94a3b8;">نقاط نزدیک‌تر از این فاصله در یک کلاستر</div>
+        </div>
+    </div>
+</div>
+
+<div class="box" style="background:linear-gradient(135deg,#fef3c7,#fffbeb); border-right:4px solid #f59e0b;">
+    <h3 style="margin-top:0; color:#b45309;">🚚 سرویس کامیون</h3>
+    <div>
+        <label>حداقل مدت بارگیری (ثانیه)</label>
+        <input type="number" name="service_min_loading_seconds" value="{{ (settings.service_min_loading_seconds if settings else 60) or 60 }}" min="10">
+        <div style="font-size:11px; color:#94a3b8;">کمتر از این = عبور موقت، سرویس محسوب نمی‌شود</div>
+    </div>
+</div>
+
+<div class="box" style="background:linear-gradient(135deg,#fee2e2,#fef2f2); border-right:4px solid #dc2626;">
+    <h3 style="margin-top:0; color:#b91c1c;">📡 GPS</h3>
+    <div>
+        <label>Timeout GPS (دقیقه)</label>
+        <input type="number" name="gps_timeout_minutes" value="{{ (settings.gps_timeout_minutes if settings else 10) or 10 }}" min="1">
+        <div style="font-size:11px; color:#94a3b8;">اگر بیش از این ارتباط قطع بود، هشدار داده شود</div>
+    </div>
+</div>
+
+<div class="box" style="text-align:center;">
+    <button type="submit" class="btn btn-green"><i class="fa-solid fa-save"></i> ذخیره تنظیمات</button>
+    <a href="/analysis" class="btn btn-gray"><i class="fa-solid fa-arrow-right"></i> بازگشت</a>
+</div>
+
+</form>
+
+{% endblock %}

@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}مرخصی و مأموریت{% endblock %}
+{% block content %}
+<div class="box">
+    <h2>مرخصی و مأموریت</h2>
+    <a href="/leaves/add" class="btn btn-green">+ ثبت مرخصی جدید</a>
+    <table>
+        <tr>
+            <th>نام</th>
+            <th>نوع</th>
+            <th>از</th>
+            <th>تا</th>
+            <th>مدت</th>
+            <th>عملیات</th>
+        </tr>
+        {% for l in leaves %}
+        <tr>
+            <td>{{ l.full_name }}</td>
+            <td>{{ l.leave_type }}</td>
+            <td>{{ l.start_date }}</td>
+            <td>{{ l.end_date }}</td>
+            <td>{{ l.duration_days }} روز</td>
+            <td><form method="POST" action="/leaves/delete/{{ l.id }}" style="display:inline;"><button type="submit" class="btn btn-small btn-red" onclick="return confirm('حذف شود؟')">حذف</button></form></td>
+        </tr>
+        {% endfor %}
+    </table>
+</div>
+{% endblock %}

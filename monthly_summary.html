@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+{% block title %}گزارش تجمیعی{% endblock %}
+{% block content %}
+
+<div class="box">
+    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap;">
+        <h2 style="margin:0;"><i class="fa-solid fa-users" style="color:#11998e;"></i> گزارش تجمیعی — {{ month_name }} {{ year }}</h2>
+        <div>
+            <button onclick="window.print()" class="btn btn-blue"><i class="fa-solid fa-print"></i> پرینت</button>
+            <a href="/monthly_report" class="btn btn-gray"><i class="fa-solid fa-arrow-right"></i> بازگشت</a>
+        </div>
+    </div>
+    
+    <form method="GET" style="margin-top:15px; display:flex; gap:10px; align-items:end; flex-wrap:wrap;">
+        <div><label>سال</label><select name="year">
+            {% for y in years %}<option value="{{ y }}" {% if y == year %}selected{% endif %}>{{ y }}</option>{% endfor %}
+        </select></div>
+        <div><label>ماه</label><select name="month">
+            {% for m in persian_months %}<option value="{{ loop.index }}" {% if loop.index == month %}selected{% endif %}>{{ m }}</option>{% endfor %}
+        </select></div>
+        <button type="submit" class="btn btn-blue">نمایش</button>
+    </form>
+</div>
+
+<div class="box">
+    <div style="overflow-x:auto;">
+    <table style="width:100%; border-collapse:collapse;">
+        <tr style="background:#2c3e50; color:white;">
+            <th style="padding:10px;">ردیف</th>
+            <th style="padding:10px;">کد پرسنلی</th>
+            <th style="padding:10px;">نام</th>
+            <th style="padding:10px;">سمت</th>
+            <th style="padding:10px;">روز کاری</th>
+            <th style="padding:10px;">حاضر</th>
+            <th style="padding:10px;">غایب</th>
+            <th style="padding:10px;">مرخصی</th>
+            <th style="padding:10px;">ناقص</th>
+            <th style="padding:10px;">کارکرد خالص</th>
+            <th style="padding:10px;">اضافه‌کاری</th>
+            <th style="padding:10px;">تأخیر</th>
+            <th style="padding:10px;">تعجیل</th>
+            <th style="padding:10px;">جزئیات</th>
+        </tr>
+        {% for r in results %}
+        <tr style="background:{% if loop.index % 2 == 0 %}#f8fafc{% else %}white{% endif %};">
+            <td style="padding:8px; text-align:center;">{{ loop.index }}</td>
+            <td style="padding:8px; text-align:center;"><code style="background:#e0e7ff; color:#4338ca; padding:2px 6px; border-radius:4px; font-size:11px;">{{ r.personnel_code }}</code></td>
+            <td style="padding:8px; font-weight:bold;">{{ r.full_name }}</td>
+            <td style="padding:8px;">{{ r.job_title }}</td>
+            <td style="padding:8px; text-align:center;">{{ r.summary.work_days }}</td>
+            <td style="padding:8px; text-align:center; color:#15803d; font-weight:bold;">{{ r.summary.present_days }}</td>
+            <td style="padding:8px; text-align:center; color:#b91c1c;">{{ r.summary.absent_days }}</td>
+            <td style="padding:8px; text-align:center; color:#0891b2;">{{ r.summary.leave_days }}</td>
+            <td style="padding:8px; text-align:center; color:#b45309;">{{ r.summary.incomplete_days }}</td>
+            <td style="padding:8px; text-align:center;">{{ r.summary.net_hm }}</td>
+            <td style="padding:8px; text-align:center; color:#0f766e; font-weight:bold;">{{ r.summary.overtime_hm }}</td>
+            <td style="padding:8px; text-align:center; color:#be185d;">{{ r.summary.late_hm }}</td>
+            <td style="padding:8px; text-align:center; color:#c2410c;">{{ r.summary.early_hm }}</td>
+            <td style="padding:8px; text-align:center;">
+                <a href="/monthly_report/{{ r.id }}?year={{ year }}&month={{ month }}" class="btn btn-small btn-blue"><i class="fa-solid fa-eye"></i></a>
+            </td>
+        </tr>
+        {% endfor %}
+    </table>
+    </div>
+</div>
+
+{% endblock %}

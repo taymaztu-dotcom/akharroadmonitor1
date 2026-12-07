@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+{% block title %}کیلومترشمار ماشین‌ها{% endblock %}
+{% block content %}
+
+<div class="box">
+    <div style="display:flex; justify-content:space-between; align-items:center;">
+        <div>
+            <h2 style="margin:0;"><i class="fa-solid fa-road" style="color:#e74c3c;"></i> کیلومترشمار ماشین‌ها</h2>
+            <p style="color:#7f8c8d; margin:5px 0;">
+                {% if corridor %}
+                محور: <b>{{ corridor.corridor_name }}</b> — طول: {{ corridor.total_length_km }} km — عرض: {{ corridor.width_meters }} m
+                {% else %}
+                <span style="color:#dc2626;">⚠️ محوری تعریف نشده. ابتدا از <a href="/project_corridor">اینجا</a> محور را تعریف کنید.</span>
+                {% endif %}
+            </p>
+        </div>
+    </div>
+</div>
+
+{% if machines and machines|length > 0 %}
+<div class="box">
+    <div style="overflow-x:auto;">
+    <table style="width:100%; border-collapse:collapse;">
+        <tr style="background:#2c3e50; color:white;">
+            <th style="padding:10px;">ماشین</th>
+            <th style="padding:10px;">نوع</th>
+            <th style="padding:10px;">کد</th>
+            <th style="padding:10px;">کیلومتر فعلی</th>
+            <th style="padding:10px;">فاصله از محور (متر)</th>
+            <th style="padding:10px;">در محور؟</th>
+            <th style="padding:10px;">آخرین گزارش</th>
+        </tr>
+        {% for m in machines %}
+        <tr style="background:{% if loop.index % 2 == 0 %}#f8fafc{% else %}white{% endif %};">
+            <td style="padding:8px;"><b>{{ m.name or '-' }}</b></td>
+            <td style="padding:8px;">
+                <span style="background:#e0e7ff; color:#4338ca; padding:2px 8px; border-radius:6px; font-size:11px;">{{ m.operational_type or '-' }}</span>
+            </td>
+            <td style="padding:8px; font-family:monospace; font-size:12px;">{{ m.code or '-' }}</td>
+            <td style="padding:8px; text-align:center; font-weight:bold; color:#e74c3c; font-size:16px;">
+                {% if m.km_formatted and m.km_formatted != '-' %}km {{ m.km_formatted }}{% else %}-{% endif %}
+            </td>
+            <td style="padding:8px; text-align:center;">
+                {% if m.distance is not none %}{{ m.distance|round|int }}{% else %}-{% endif %}
+            </td>
+            <td style="padding:8px; text-align:center;">
+                {% if m.in_corridor %}
+                <span style="background:#dcfce7; color:#15803d; padding:3px 10px; border-radius:8px;">✅ داخل</span>
+                {% elif m.in_corridor == 0 %}
+                <span style="background:#fee2e2; color:#b91c1c; padding:3px 10px; border-radius:8px;">❌ خارج</span>
+                {% else %}
+                <span style="color:#94a3b8;">-</span>
+                {% endif %}
+            </td>
+            <td style="padding:8px; font-size:12px; color:#64748b; direction:ltr;">{{ m.last_seen|jalali_datetime if m.last_seen else '-' }}</td>
+        </tr>
+        {% endfor %}
+    </table>
+    </div>
+</div>
+{% else %}
+<div class="box" style="text-align:center; padding:40px; color:#94a3b8;">
+    <i class="fa-solid fa-road" style="font-size:48px;"></i>
+    <div style="margin-top:10px;">ماشینی برای نمایش نیست</div>
+</div>
+{% endif %}
+
+{% endblock %}

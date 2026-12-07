@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% block title %}تنظیمات پلاک‌خوان{% endblock %}
+{% block content %}
+
+<div class="box">
+    <h2 style="margin-top:0;"><i class="fa-solid fa-sliders" style="color:#eb3349;"></i> تنظیمات پلاک‌خوان</h2>
+</div>
+
+<form method="POST">
+
+<div class="box" style="background:linear-gradient(135deg,#e0f2fe,#f0f9ff); border-right:4px solid #0284c7;">
+    <h3 style="margin-top:0; color:#0369a1;">🧭 تشخیص جهت</h3>
+    <label>روش تشخیص جهت ورود/خروج</label>
+    <select name="direction_mode">
+        <option value="auto_sequence" {% if settings and settings.direction_mode == 'auto_sequence' %}selected{% endif %}>خودکار — بر اساس توالی (اولین ورود، آخرین خروج)</option>
+        <option value="camera_direction" {% if settings and settings.direction_mode == 'camera_direction' %}selected{% endif %}>بر اساس جهت دوربین (اگر دوربین ورود/خروج دارد)</option>
+        <option value="manual" {% if settings and settings.direction_mode == 'manual' %}selected{% endif %}>دستی — کاربر انتخاب کند</option>
+    </select>
+</div>
+
+<div class="box" style="background:linear-gradient(135deg,#dcfce7,#f0fdf4); border-right:4px solid #16a34a;">
+    <h3 style="margin-top:0; color:#15803d;">📷 تصاویر</h3>
+    <label>
+        <input type="checkbox" name="store_images" value="1" {% if settings and settings.store_images %}checked{% endif %} style="width:auto;">
+        ذخیره تصاویر پلاک‌ها
+    </label>
+    <label style="margin-top:10px;">مدت نگهداری تصاویر (روز)</label>
+    <input type="number" name="image_retention_days" value="{{ (settings.image_retention_days if settings else 60) or 60 }}" min="1">
+</div>
+
+<div class="box" style="background:linear-gradient(135deg,#fef3c7,#fffbeb); border-right:4px solid #f59e0b;">
+    <h3 style="margin-top:0; color:#b45309;">⚠️ هشدارها</h3>
+    <label>
+        <input type="checkbox" name="unknown_plate_alert" value="1" {% if settings and settings.unknown_plate_alert %}checked{% endif %} style="width:auto;">
+        هشدار برای پلاک ناشناس
+    </label>
+    <label style="margin-top:10px;">حداقل درصد اطمینان قابل قبول (%)</label>
+    <input type="number" name="min_confidence" value="{{ (settings.min_confidence if settings else 70) or 70 }}" min="0" max="100">
+    <div style="font-size:11px; color:#94a3b8;">پلاک با اطمینان کمتر از این، «نیازمند بررسی» علامت می‌خورد</div>
+</div>
+
+<div class="box" style="background:linear-gradient(135deg,#e0e7ff,#eef2ff); border-right:4px solid #6366f1;">
+    <h3 style="margin-top:0; color:#4338ca;">🔐 امنیت Webhook</h3>
+    <label>Secret Key سراسری (اختیاری)</label>
+    <input type="text" name="webhook_secret_global" value="{{ settings.webhook_secret_global if settings else '' }}" placeholder="یک رشته امن — دوربین باید آن را ارسال کند" style="direction:ltr;">
+    <div style="font-size:11px; color:#94a3b8;">اگر پر باشد، دوربین باید Header با نام <code>X-Webhook-Secret</code> بفرستد</div>
+</div>
+
+<div class="box" style="text-align:center;">
+    <button type="submit" class="btn btn-green"><i class="fa-solid fa-save"></i> ذخیره تنظیمات</button>
+    <a href="/anpr_events" class="btn btn-gray"><i class="fa-solid fa-arrow-right"></i> بازگشت</a>
+</div>
+
+</form>
+
+{% endblock %}
